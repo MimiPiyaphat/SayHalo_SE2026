@@ -1,0 +1,38 @@
+﻿*{box-sizing:border-box}
+body{background:#e9eddb;color:#183052;font: bold 14px Tahoma,Arial,sans-serif;display:grid;place-items:center;min-height:100dvh}
+main{position:relative;width:min(100vw,max(360px,45dvh),520px);aspect-ratio:360/800;container-type:inline-size;overflow:hidden;box-shadow:0 8px 40px #37493130}
+.park{position:absolute;width:100%;inset:0}
+button,.profile,.event,.tag{color:inherit;font:inherit;background:#fffdf6f7;border:0;border-radius:5cqw;box-shadow:0 3px 0 #e8b677,0 6px 10px #78492524;display:flex;align-items:center;justify-content:center;gap:1cqw}
+button{cursor:pointer;touch-action:manipulation;padding:2cqw 4cqw}
+button:active{translate:0 2px}
+button:focus-visible{outline:3px solid #2054af}
+.place{position:absolute;width:39%;height:17%;background:none;box-shadow:none;padding:0}
+.left{left:6%}.right{right:6%}
+.house{width:100%;filter:drop-shadow(1px 4px 2px #77553340);transition:transform .2s}
+.place:hover .house,.place:focus-visible .house{transform:translateY(-4%) scale(1.06);filter:drop-shadow(0 0 5px white)}
+.tag{position:absolute;flex-direction:column;white-space:nowrap;padding:2cqw 3cqw;font-size:3.45cqw;border:1px solid #ffe4bb;top:37%;gap:1cqw}
+.right .tag{right:112%}.left .tag{left:105%}
+strong{display:flex;align-items:center;gap:1cqw}
+small,em{font-style:normal;font-size:3cqw}
+.tag small,em{border-radius:5cqw;background:#fff1cf;padding:.4cqw 2cqw}
+.tag small:has(em){background:none;color:#c5ceda;letter-spacing:.3cqw}
+.tag em{background:#e3f6dd;color:#25714b}
+header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:flex-start;gap:2cqw;font-size:3.55cqw}
+header{top:1.6%}footer{bottom:2%;justify-content:space-between}
+.profile{padding:2cqw;gap:2cqw;margin-right:auto}
+.avatar{font-size:7cqw;background:#ffe5bd;border-radius:50%}
+.bar{height:1.3cqw;background:linear-gradient(90deg,#ffa829 50%,#ffedcd 50%);border-radius:2cqw;margin:1cqw 0}
+.profile small{color:#697b91}
+header button,.close{border-radius:50%;width:11cqw;height:11cqw;padding:0}
+button svg:not(.house){width:5cqw}
+.event{position:absolute;top:11%;left:4%;background:#fff4b7;color:#99430a;font-size:3cqw;padding:0 3cqw}
+.event svg{width:3.5cqw}
+.world{background:#213457;color:white}
+dialog{border:0;border-radius:24px;background:#fffaf0;color:inherit;text-align:center;padding:0;width:min(90vw,350px)}
+dialog::backdrop{background:#18263477}
+article{padding:32px 18px}
+article .house{width:128px}
+article button{margin:auto;background:#ffdd8a}
+.close{position:absolute;right:12px;top:12px;width:34px;height:34px}
+h2{font-size:20px}
+@media(min-width:540px){main{border-radius:20px}}
