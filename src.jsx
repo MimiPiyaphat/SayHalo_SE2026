@@ -1,6 +1,6 @@
 ﻿import React,{useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Settings,ChartNoAxesColumn,LockKeyhole,Flame,Trophy,Zap,X,Globe2,Headphones} from 'lucide-react'
+import {ChevronLeft,ChevronRight,Settings,Check,SlidersHorizontal,Mic,ChartNoAxesColumn,LockKeyhole,Flame,Trophy,Zap,X,Headphones} from 'lucide-react'
 import './style.css'
 
 const places=[
@@ -64,6 +64,102 @@ function Building({i,open,labels}){
  <small>{cost?cost+' EXP':<><em>{i===3?'กลาง':'ง่าย'}</em> <span style={{color:'#ec7700'}}>{'★'.repeat(i-3)}</span>{'★'.repeat(6-i)}</>}</small></span>}
  </button>
 }
+const worlds=[
+ {
+  title:'โลกฝึกซ้อม',
+  subtitle:'Practice World • เล่นเป็นด่าน พักเสียงได้',
+  image:'/planets/practice.webp',
+  benefits:[
+   [Check,'เล่นเป็นด่านบนแผนที่ 2D ตามสถานการณ์จริง'],
+   [Check,'กดพักเสียง (Pause) ได้ ซ้อมสบายไม่กดดัน'],
+   [Check,'สะสม EXP เพื่อปลดล็อกด่านระดับสูง']
+  ],
+  action:'เข้าสู่ดินแดนภารกิจ →'
+ },
+ {
+  title:'โลกพรีเซนต์จริง',
+  subtitle:'Open Presentation • ซ้อมเสมือนจริง',
+  image:'/planets/presentation.webp',
+  benefits:[
+   [SlidersHorizontal,'กำหนดหัวข้อ เวลา และคำสำคัญ (Keywords) ได้เอง'],
+   [Mic,'บันทึกต่อเนื่องไร้ปุ่มหยุด จำลองเวทีนำเสนอจริง'],
+   [ChartNoAxesColumn,'ดูรายงานวิเคราะห์และติดตามผลผ่าน Dashboard']
+  ],
+  action:'ลุยซ้อมพรีเซนต์ →'
+ }
+]
+
+function WorldSheet({close}){
+ const [presentation,select]=useState(true)
+ const start=useRef(null)
+ const [drag,setDrag]=useState(null)
+ const progress=drag ?? Number(presentation)
+
+ function move(event){
+  const origin=start.current
+  if(origin?.id!==event.pointerId) return
+  const dx=event.clientX-origin.x
+  const dy=event.clientY-origin.y
+  if(Math.abs(dx)<=Math.abs(dy)) return
+  const offset=dx/event.currentTarget.clientWidth
+  setDrag(Math.max(0,Math.min(1,Number(presentation)-offset)))
+ }
+
+ function cancelSwipe(){
+  start.current=null
+  setDrag(null)
+ }
+
+ function swipe(event){
+  const origin=start.current
+  if(origin?.id!==event.pointerId) return
+  const dx=event.clientX-origin.x
+  const dy=event.clientY-origin.y
+  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) select(dx<0)
+  cancelSwipe()
+ }
+
+ return <section className="worldSheet"
+  onPointerDown={event=>{
+   if(!event.isPrimary || event.button!==0 || event.target.closest('button')) return
+   event.currentTarget.setPointerCapture(event.pointerId)
+   start.current={id:event.pointerId,x:event.clientX,y:event.clientY}
+  }}
+  onPointerMove={move} onPointerUp={swipe} onPointerCancel={cancelSwipe}
+  onKeyDown={event=>{
+   if(event.key==='ArrowLeft') select(false)
+   if(event.key==='ArrowRight') select(true)
+  }}>
+  <button className="close" aria-label="ปิด" onClick={close}><X/></button>
+  <div className="worldTrack" data-dragging={drag!==null}
+   style={{transform:`translateX(${-100*progress}%)`}}>
+   {worlds.map(({title,subtitle,image,benefits,action},index)=>
+    <div className="spotlight" key={title} inert={presentation!==Boolean(index)}>
+     <div className="sky">
+      <img src={image} alt="" draggable={false}
+       style={{transform:`rotate(${(index-progress)*150}deg)`}}/>
+     </div>
+     <div className="details">
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+      <ul>{benefits.map(([Icon,label])=><li key={label}><Icon/>{label}</li>)}</ul>
+      <button disabled={Boolean(index)} onClick={close}>{action}</button>
+     </div>
+    </div>)}
+  </div>
+  <button className={presentation?'worldArrow previous':'worldArrow next'}
+   aria-label={presentation?'ไปโลกฝึกซ้อม':'ไปโลกพรีเซนต์จริง'}
+   onClick={()=>select(!presentation)}>
+   {presentation?<ChevronLeft/>:<ChevronRight/>}
+  </button>
+  <div className="worldDots">
+   {['โลกฝึกซ้อม','โลกพรีเซนต์จริง'].map((label,index)=>
+    <button key={label} aria-label={label} aria-pressed={presentation===Boolean(index)}
+     onClick={()=>select(Boolean(index))}/>)}
+  </div>
+ </section>
+}
+
 function App(){
  const dialog=useRef()
  const [active,set]=useState(5),[labels,toggle]=useState(true)
@@ -75,13 +171,15 @@ function App(){
  <button aria-label="สถิติ" onClick={()=>open('สถิติ')}><ChartNoAxesColumn/></button>
  <button aria-label="ตั้งค่า" onClick={()=>open('ตั้งค่า')}><Settings/></button></header>
  <span className="event"><Trophy/> Event x1.2</span>
- <footer><button onClick={()=>open('ฝึกอิสระ')}><Zap color="#cd5500"/> ฝึกอิสระ</button><button className="world" onClick={()=>open('โลกโซเชียล')}><Globe2/> โลกโซเชียล</button></footer>
- <dialog ref={dialog} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
- <article><button aria-label="ปิด" className="close" onClick={()=>dialog.current.close()}><X/></button>
+ <footer><button onClick={()=>open('ฝึกอิสระ')}><Zap color="#cd5500"/> ฝึกอิสระ</button><button className="world" onClick={()=>open('โลกพรีเซนต์จริง')}><img src={worlds[1].image} alt={worlds[1].title} draggable={false}/>
+ <span className="worldHint" aria-hidden="true">{worlds[1].title}</span>
+ </button></footer>
+ <dialog className={active==='โลกพรีเซนต์จริง'?'worldDialog':''} aria-label={active==='โลกพรีเซนต์จริง'?'เลือกโลก':undefined} ref={dialog} onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
+ {active==='โลกพรีเซนต์จริง'?<WorldSheet close={()=>dialog.current.close()}/>:<article><button aria-label="ปิด" className="close" onClick={()=>dialog.current.close()}><X/></button>
  {name&&<House i={active}/>}<h2>{name||active}</h2>
- {cost?<p>🔒 ใช้ {cost} EXP เพื่อปลดล็อก<br/>คุณมี 150 EXP</p>:active==='สถิติ'?<p>Lv.3 · 150/300 EXP<br/>ฝึกต่อเนื่อง 3 วัน</p>:active==='ตั้งค่า'?<label><input type="checkbox" checked={labels} onChange={()=>toggle(!labels)}/> แสดงป้ายชื่อตึก</label>:active==='โลกโซเชียล'?<p>ยังไม่เปิดให้บริการ</p>:<>
+ {cost?<p>🔒 ใช้ {cost} EXP เพื่อปลดล็อก<br/>คุณมี 150 EXP</p>:active==='สถิติ'?<p>Lv.3 · 150/300 EXP<br/>ฝึกต่อเนื่อง 3 วัน</p>:active==='ตั้งค่า'?<label><input type="checkbox" checked={labels} onChange={()=>toggle(!labels)}/> แสดงป้ายชื่อตึก</label>:<>
  <p>ลองพูดประโยคนี้</p><h3 lang="en">{phrase||'How was your day?'}</h3>
  {'speechSynthesis' in window&&<button onClick={()=>{speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(phrase||'How was your day?');voice.lang='en-US';speechSynthesis.speak(voice)}}><Headphones/> ฟังตัวอย่าง</button>}</>}
- </article></dialog></main>
+ </article>}</dialog></main>
 }
 createRoot(document.getElementById('root')).render(<App/>)
