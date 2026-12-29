@@ -1,0 +1,98 @@
+.step3 h1 {
+  line-height: 23px;
+}
+.step3 .step {
+  margin-top: 6px;
+}
+.result .scene {
+  aspect-ratio: 2.48;
+}
+.result .story h2 {
+  margin: 14px 16px;
+  text-align: center;
+  justify-content: center;
+}
+.reward {
+  text-align: center;
+  background: linear-gradient(135deg, #fef3c7, #fffdf7 55%, #e6f4ea);
+  padding: 15px;
+}
+.reward svg {
+  color: #e9810a;
+  width: 26px;
+  height: 26px;
+  margin: 2px;
+}
+.reward .amount {
+  display: block;
+  background: var(--green);
+  color: white;
+  border-radius: 40px;
+  width: fit-content;
+  padding: 4px 17px;
+  margin: 9px auto 3px;
+  font-size: 16px;
+}
+.reward progress {
+  margin: 12px 0 5px;
+}
+.demoLabel {
+  text-align: center;
+  display: block;
+  margin-bottom: 5px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stats .panel {
+  text-align: center;
+  padding: 8px 2px;
+  font-size: 11.5px;
+  display: grid;
+  gap: 3px;
+  place-items: center;
+}
+.stats b {
+  display: block;
+  font-size: 14px;
+}
+.stats .pill {
+  font-size: 10px;
+  line-height: 13px;
+}
+.recap h2 {
+  color: var(--green);
+}
+.recap details {
+  margin-top: 10px;
+}
+.recap p {
+  margin-top: 8px;
+}
+.recap .soft {
+  padding: 10px;
+  border-radius: 12px;
+}
+.recap summary {
+  cursor: pointer;
+  font-weight: 600;
+  gap: 5px;
+}
+summary svg:last-child {
+  margin-left: auto;
+}
+details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+audio {
+  width: 100%;
+  margin-top: 10px;
+}
+.step3 .link {
+  margin-bottom: 12px;
+}
+.step3 .actions button.primary {
+  flex: 2;
+}

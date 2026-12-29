@@ -1,0 +1,121 @@
+.live {
+  color: #b3261e;
+  background: #fce8e6;
+  border-color: #ffc2bb;
+}
+.step2 .heading,
+.step2 .actions {
+  border: none;
+}
+.step2 .actions .link {
+  margin-top: 15px;
+}
+.step2 .content {
+  padding-top: 0;
+}
+.playing {
+  justify-content: flex-start;
+}
+.partner {
+  padding: 12px;
+  gap: 12px;
+}
+.partner .soft {
+  flex: 1;
+  padding: 7px 11px;
+  border-radius: 12px;
+}
+.scene.mini {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background-size: auto 130%;
+  background-position: 35% 27%;
+}
+.scene.mini:not(.cafe) {
+  background-size: auto 270%;
+  background-position: 30% 8%;
+}
+.scene.mini.class {
+  background-position: 49% 4%;
+}
+.activeGroup {
+  margin: auto 0;
+}
+.timer {
+  text-align: center;
+  padding: 18px 20px;
+}
+.timer .row,
+.reward .row {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.digits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  font-weight: 700;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.digits b {
+  font-size: 16px;
+  color: var(--muted);
+}
+.timer progress {
+  margin-top: 6px;
+}
+.timer progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #1e6b43, #16a34a);
+}
+.wave {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+}
+.wave i {
+  width: 6px;
+  border-radius: 5px;
+  background: #34d399;
+  transition: height 75ms;
+}
+.wave i:nth-child(3n) {
+  background: #1e6b43;
+}
+.wave i:nth-child(4n + 1) {
+  background: #a7f3d0;
+}
+.checklist small {
+  display: block;
+  margin: 4px 0 8px;
+}
+.checklist button {
+  background: none;
+  font-weight: 500;
+  font-size: 12px;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 10px;
+  width: 100%;
+  border: 2px solid transparent;
+  box-shadow: none;
+  padding: 6px 9px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.checklist button + button {
+  margin-top: 5px;
+}
+.checklist button[aria-pressed='true'] {
+  background: #f3f9ef;
+  color: var(--green);
+}
+.checklist button.nextGoal {
+  border-color: var(--green);
+  background: var(--cream);
+}

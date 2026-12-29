@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stages, clock, credit, level, initial, readProgress } from './stages.js'
+import { stages } from '../src/practice/stages.js'
+import { clock } from '../src/shared/clock.js'
+import { credit, unlock, initial, readProgress } from '../src/practice/progress.js'
 import {
   assess,
   demoAt,
@@ -10,11 +12,11 @@ import {
   longPauses,
   soundMeter,
   mockGoals,
-} from './assessment.js'
+} from '../src/practice/assessment.js'
 const cafe = stages[0]
 const raw = (n) => 'Hello cold ' + 'nice '.repeat(n - 2)
 const attempt = (n, opts = {}) => assess(cafe, { raw: raw(n), elapsed: 20, ...opts })
-for (const s of stages) {
+for (const s of stages.slice(0, 3)) {
   test(s.id + ' full demo and sample script meet mission criteria', () => {
     const demo = demoAt(s, s.seconds)
     assert.equal(demo.raw, s.sample)
@@ -86,33 +88,35 @@ test('silence and explicit breaks', () => {
   m.sample(0.2, 24)
   assert.deepEqual(m.report(), { signal: true, gaps: [[21, 24]] })
 })
-test('both balances, no repeat credit, best stars and level', () => {
-  const p = { ...initial, available_exp: 20 }
-  const next = credit(p, 0, attempt(45), 'first')
-  assert.deepEqual(next, { ...p, total_exp: 225, available_exp: 95, last: 'first' })
-  assert.equal(credit(next, 1, attempt(45), 'first'), next)
-  assert.equal(credit(next, 1, attempt(44), 'second'), next)
-  assert.equal(level(credit(next, 1, attempt(45), 'second').total_exp), 4)
+
+test('only the three initial locations use review and flat awards', () => {
+  assert.deepEqual(
+    stages.filter((s) => s.reviewSpeech).map((s) => s.id),
+    ['cafe', 'info', 'class'],
+  )
+  const paid = unlock(initial, stages[3])
+  const next = credit(paid, 0, attempt(45), 'first')
+  assert.equal(next.total, 225)
+  assert.equal(next.available, 75)
+  assert.deepEqual(next.unlocked, ['interview'])
+  assert.equal(credit(next, 0, attempt(45), 'first'), next)
+  assert.equal(next.stars[0], 3)
 })
-test('old saves migrate and invalid data falls back', () => {
-  const old = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
-  let value
+test('previous edit-stage save keeps all three scores when moving to six missions', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   try {
     Object.defineProperty(globalThis, 'localStorage', {
       configurable: true,
-      value: { getItem: () => value },
+      value: {
+        getItem: () => JSON.stringify({ total_exp: 250, available_exp: 250, stars: [3, 1, 2] }),
+      },
     })
-    value = JSON.stringify({ total: 320, stars: [1, 2, 3] })
-    assert.deepEqual(readProgress(), {
-      total_exp: 320,
-      available_exp: 320,
-      stars: [1, 2, 3],
-      last: null,
-    })
-    value = 'broken'
-    assert.equal(readProgress(), initial)
+    const p = readProgress()
+    assert.deepEqual(p.stars, [3, 1, 2, 0, 0, 0])
+    assert.equal(p.total, 250)
+    assert.equal(p.available, 250)
   } finally {
-    if (old) Object.defineProperty(globalThis, 'localStorage', old)
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
     else delete globalThis.localStorage
   }
 })

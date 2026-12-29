@@ -1,0 +1,77 @@
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.bottomSheet {
+  margin: auto auto 0;
+  width: min(100vw, 430px);
+  border-radius: 28px 28px 0 0;
+  max-width: 100%;
+  background: var(--paper);
+  max-height: 89dvh;
+}
+article {
+  padding: 40px 18px 24px;
+}
+article h2,
+article button {
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+article p,
+article h3 {
+  margin: 10px 0;
+}
+.brief {
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 15px;
+  text-align: left;
+}
+.handle {
+  width: 40px;
+  height: 4px;
+  background: var(--line);
+  margin: auto;
+  border-radius: 8px;
+}
+.brief h2 {
+  font-size: 16px;
+  margin: 6px 0;
+  padding-right: 20px;
+}
+.badgePic {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: url(/practice/campus.png) 20% 86% / 300% auto;
+  flex: none;
+}
+.badgePic.info {
+  background-position: 78% 76%;
+}
+.badgePic.class {
+  background-position: 19% 60%;
+}
+.brief p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 21px;
+}
+.brief p + p {
+  margin-top: 10px;
+}
+.brief p svg,
+.practice h2 svg,
+.option > svg {
+  color: var(--green);
+  background: var(--mint);
+  padding: 5px;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+}
+.brief p:last-child svg {
+  background: #fef3c7;
+  color: #78350f;
+}

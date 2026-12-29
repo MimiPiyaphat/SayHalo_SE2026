@@ -1,0 +1,253 @@
+.campus {
+  height: 100dvh;
+  min-height: min(196vw, 745px);
+  max-width: min(100vw, max(355px, 50dvh), 470px);
+  background: linear-gradient(#ffedbd, #cae078);
+  overflow: hidden;
+}
+.terrain {
+  position: absolute;
+  inset: 4% 0 4%;
+  background: url(/practice/campus.png) center/100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 4%, black 96%, transparent);
+}
+.building {
+  position: absolute;
+  transform: translateY(-50%);
+  height: 13.6%;
+  width: 37%;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  border-radius: 4cqw;
+}
+.building .buildingGlow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: #fff6af;
+  stroke: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.building:is(.chosen, :active, :focus-visible) .buildingGlow {
+  opacity: 1;
+}
+.building:active .buildingGlow {
+  transition: none;
+}
+.terrain:has(.building:active) .building:not(:active) .buildingGlow {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .building:hover .buildingGlow { opacity: 1; }
+  .terrain:has(.building:hover) .building:not(:hover) .buildingGlow { opacity: 0; }
+}
+.west {
+  left: 10%;
+}
+.east {
+  right: 10%;
+}
+.tag {
+  position: absolute;
+  top: 95%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0.5cqw;
+  white-space: nowrap;
+  padding: 1.25cqw 2.7cqw;
+  background: #fffdf7f7;
+  border: 1px solid var(--line);
+  border-radius: 3.9cqw;
+  font-size: 3.28cqw;
+  line-height: 1.35;
+  box-shadow:
+    0 2px 0 #eec691,
+    0 4px 9px #533a251c;
+}
+.west .tag {
+  left: -20%;
+}
+.east .tag {
+  right: -20%;
+}
+.building .tag {
+  padding-inline: 2cqw;
+}
+.building:nth-child(2) .tag,
+.building:nth-child(3) .tag {
+  font-size: 3.06cqw;
+  top: 90%;
+}
+.building:first-child .tag {
+  top: 99%;
+}
+.building:last-child .tag {
+  top: 99%;
+}
+.tag b {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+.tag i {
+  width: 2.15cqw;
+  height: 2.15cqw;
+  background: #16803d;
+  border-radius: 50%;
+}
+.tag i.medium {
+  background: #c2410c;
+}
+.tag .pill,
+.hud .pill {
+  padding: 0 1.7cqw;
+  font-size: 2.95cqw;
+  line-height: 4.2cqw;
+}
+.tag svg {
+  width: 3.15cqw;
+  height: 3.15cqw;
+}
+.tag .row {
+  gap: 1.3cqw;
+}
+.building:is(.chosen, :active, :focus-visible) .tag {
+  box-shadow:
+    0 0 0 2px var(--green),
+    0 0 18px #fff6ae;
+}
+.hud,
+.mapNav {
+  position: absolute;
+  left: 3.6%;
+  right: 3.6%;
+  display: flex;
+  gap: 2cqw;
+  top: 1.6%;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.hud button,
+.mapNav button {
+  pointer-events: auto;
+}
+.hud button {
+  width: 10.5cqw;
+  height: 10.5cqw;
+}
+.hud svg {
+  width: 5cqw;
+  height: 5cqw;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  background: #fffdf7f5;
+  box-shadow: var(--rim);
+  border-radius: 4cqw;
+  padding: 2cqw;
+  gap: 2cqw;
+  font-size: 3cqw;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: auto;
+}
+.profile img {
+  width: 11cqw;
+  height: 11cqw;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.profile .row {
+  gap: 1.5cqw;
+}
+.profile b {
+  font-size: 3.6cqw;
+  color: #1e293b;
+}
+.profile progress {
+  margin: 1cqw 0;
+  height: 2.3cqw;
+}
+.mapNav {
+  align-items: end;
+  justify-content: space-between;
+  top: auto;
+  bottom: max(1.6%, env(safe-area-inset-bottom));
+}
+.mapNav button:first-child {
+  font-size: 3.45cqw;
+  padding: 2.5cqw 4cqw;
+}
+.event {
+  position: absolute;
+  top: 12%;
+  left: 4%;
+  background: #fff4b7;
+  color: #99430a;
+  font-size: 3cqw;
+  padding: 1.4cqw 3cqw;
+}
+.campus .world {
+  width: 15cqw;
+}
+.world {
+  position: relative;
+  width: 17cqw;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fff6b9, #ffb637 68%, #a85117);
+  border: 2px solid #fff3bb;
+  box-shadow:
+    0 0 15px #ffc44e,
+    0 4px 0 #a45118;
+}
+@keyframes planetFloat {
+  50% {
+    transform: translateY(-1.2cqw);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world {
+    animation: planetFloat 3s ease-in-out infinite;
+  }
+  .world:is(:hover, :focus-visible) {
+    animation-play-state: paused;
+  }
+}
+.worldHint {
+  position: absolute;
+  right: calc(100% + 2cqw);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 1.5cqw 3cqw;
+  border-radius: 5cqw;
+  background: #213457;
+  color: white;
+  box-shadow: 0 2px 6px #18305240;
+  pointer-events: none;
+  visibility: hidden;
+}
+.world:focus-visible .worldHint {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .world:hover .worldHint {
+    visibility: visible;
+  }
+}
+.world img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

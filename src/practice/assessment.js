@@ -12,7 +12,8 @@ export function demoAt(s, elapsed) {
   const talking = (until) =>
     until - s.gaps.reduce((n, [a, b]) => n + Math.max(0, Math.min(until, b) - a), 0)
   const tokens = s.sample.split(/\s+/)
-  const n = Math.floor((tokens.length * talking(t)) / talking(s.seconds))
+  const n =
+    t === s.seconds ? tokens.length : Math.floor((tokens.length * talking(t)) / talking(s.seconds))
   return {
     raw: tokens.slice(0, n).join(' '),
     gaps: s.gaps.filter(([a]) => a < t).map(([a, b]) => [a, Math.min(b, t)]),

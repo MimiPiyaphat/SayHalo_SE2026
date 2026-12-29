@@ -3,7 +3,7 @@ export const stages = [
     id: 'cafe',
     title: 'ร้านกาแฟ',
     en: 'Cafe',
-    role: 'บาริสต้า (Barista)',
+    role: 'บาริสต้า',
     level: 'ง่าย',
     seconds: 45,
     person: 'Alex',
@@ -17,6 +17,7 @@ export const stages = [
       'อธิบายเมนูแนะนำด้วยคำอังกฤษง่าย ๆ โดยไม่หลุดคำไทย',
       'แจ้งราคาและปิดการขายอย่างสุภาพ',
     ],
+    reviewSpeech: true,
     topic: 'แนะนำเครื่องดื่มให้ลูกค้า',
     script: [
       'Welcome to our campus cafe! Would you like something hot or iced today? Do you prefer a sweet drink or something a little lighter?',
@@ -48,6 +49,7 @@ export const stages = [
       'บอกให้เดินตรงไปแล้วเลี้ยวซ้ายที่น้ำพุ',
       'บอกจุดสังเกตและถามว่าเข้าใจเส้นทางไหม',
     ],
+    reviewSpeech: true,
     topic: 'บอกทางไปห้องสมุด',
     script: [
       'Hi there! Welcome to our campus. Are you looking for the library where the workshop is taking place today? I can show you the way.',
@@ -82,6 +84,7 @@ export const stages = [
       'ให้เหตุผลพร้อมยกตัวอย่างจากประสบการณ์',
       'สรุปความคิดและชวนเพื่อนแลกเปลี่ยน',
     ],
+    reviewSpeech: true,
     topic: 'แลกเปลี่ยนความคิดเห็นเรื่องการเรียนกลุ่ม',
     script: [
       'I prefer studying in small groups, especially when we are preparing for a difficult exam. Listening to different ideas helps me see what I might have missed.',
@@ -99,45 +102,73 @@ export const stages = [
       '“Groups are better.” → “I prefer small groups because we can explain difficult ideas to each other.”',
     success: 'อธิบายได้เห็นภาพ! Dr. Lee และเพื่อน ๆ พร้อมแลกเปลี่ยนความคิดเห็น',
   },
+  {
+    id: 'interview',
+    title: 'ห้องสัมภาษณ์',
+    en: 'Interview',
+    cost: 150,
+    role: 'ผู้สมัครสหกิจศึกษา',
+    level: 'กลาง',
+    seconds: 90,
+    person: 'Anna',
+    about: 'HR',
+    listener: 'HR และหัวหน้าทีมวิศวกร',
+    skill: 'เล่าประสบการณ์และเชื่อมโยงกับงาน',
+    question: 'Tell us about a project you worked on. Why would you like to join our team?',
+    short: 'Why would you like to join our team?',
+    goals: ['แนะนำตัวและสาขาที่เรียน', 'เล่าบทบาทและผลลัพธ์ในโครงการ', 'อธิบายเหตุผลที่สมัคร'],
+    script: [
+      'I study software engineering.',
+      'I built a booking form that cut waiting time in half.',
+      'I want to learn how your team tests new features.',
+    ],
+    success: 'Anna เข้าใจประสบการณ์และแรงจูงใจของคุณแล้ว',
+    example: [128, 2, 1],
+  },
+  {
+    id: 'meeting',
+    title: 'ประชุมออนไลน์',
+    en: 'Meeting',
+    cost: 300,
+    role: 'หัวหน้าทีม',
+    level: 'กลาง',
+    seconds: 120,
+    person: 'Sam',
+    about: 'Project Manager',
+    listener: 'ทีมพัฒนาและผู้จัดการ',
+    skill: 'รายงานความคืบหน้าและขอความช่วยเหลือ',
+    question: 'What have you finished this week, and what is blocking the release?',
+    short: 'What is blocking the release?',
+    goals: ['รายงานงานที่เสร็จ', 'ระบุปัญหาและผลกระทบ', 'ขอความช่วยเหลือพร้อมกำหนดเวลา'],
+    script: [
+      'We finished the new dashboard.',
+      'We need test data before we can release it.',
+      'Could you send the sample data by Friday?',
+    ],
+    success: 'Sam เข้าใจอุปสรรคและกำหนดส่งงานแล้ว',
+    example: [124, 3, 1],
+  },
+  {
+    id: 'pitch',
+    title: 'หอประชุม Pitch',
+    en: 'Pitch',
+    cost: 500,
+    role: 'ผู้ก่อตั้งสตาร์ตอัป',
+    level: 'ยาก',
+    seconds: 180,
+    person: 'Kim',
+    about: 'Investor',
+    listener: 'นักลงทุนและกรรมการ',
+    skill: 'นำเสนอคุณค่าและชวนผู้ฟังลงมือทำ',
+    question: 'What problem are you solving and why should we support your idea?',
+    short: 'Why should we support your idea?',
+    goals: ['เปิดด้วยปัญหาของผู้ใช้', 'อธิบายทางออกและจุดเด่น', 'ปิดด้วยข้อเสนอที่ชัดเจน'],
+    script: [
+      'Students rarely get to practice speaking in public.',
+      'Our app simulates real talks and gives instant feedback.',
+      'Help us run a pilot in ten schools.',
+    ],
+    success: 'Kim เห็นคุณค่าของแนวคิดและเข้าใจข้อเสนอแล้ว',
+    example: [130, 3, 2],
+  },
 ]
-export const locked = [
-  ['ห้องสัมภาษณ์', 150],
-  ['ประชุมออนไลน์', 300],
-  ['หอประชุม Pitch', 500],
-]
-export const storageKey = 'sayhalo.practice.v1'
-// Migrate existing map saves in place. Only aggregate progress is persisted.
-export const initial = { total_exp: 150, available_exp: 150, stars: [3, 2, 0], last: null }
-export function readProgress() {
-  try {
-    const v = JSON.parse(localStorage.getItem(storageKey))
-    const total = v?.total_exp ?? v?.total
-    const available = v?.available_exp ?? total
-    if (
-      Number.isSafeInteger(total) &&
-      total >= 0 &&
-      Number.isSafeInteger(available) &&
-      available >= 0 &&
-      available <= total &&
-      Array.isArray(v.stars) &&
-      v.stars.length === 3 &&
-      v.stars.every((n) => Number.isInteger(n) && n >= 0 && n <= 3)
-    ) {
-      return { total_exp: total, available_exp: available, stars: v.stars, last: v.last ?? null }
-    }
-  } catch {}
-  return initial
-}
-export function credit(previous, index, reward, id) {
-  if (previous.last === id || !reward.xp) return previous
-  return {
-    total_exp: previous.total_exp + reward.xp,
-    available_exp: previous.available_exp + reward.xp,
-    stars: previous.stars.map((n, i) => (i === index ? Math.max(n, reward.stars) : n)),
-    last: id,
-  }
-}
-export const level = (total) => 3 + Math.floor(total / 300)
-export function clock(s) {
-  return [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':')
-}
