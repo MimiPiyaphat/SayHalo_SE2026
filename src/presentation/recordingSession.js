@@ -1,4 +1,4 @@
-import { openMic, stopTracks } from './audio.js'
+import { openMic, stopTracks } from '../shared/audio.js'
 
 // S-12 owns the preview until it passes the stream to this session.
 export async function startSession(camera, acquire = openMic, now = () => performance.now()) {

@@ -1,0 +1,151 @@
+import React, { useState, useRef, useEffect } from 'react'
+import { BookOpen, Circle, CircleCheck, ListChecks, Mic, Pause, Play, Square, Video, VideoOff } from 'lucide-react'
+import { Heading, Scene, Script, Preview } from './PracticeParts.jsx'
+import { clock } from '../shared/clock.js'
+
+export default function Speaking({ s, round, video, finish, restart }) {
+  const { mic, device, guided } = round
+  const [paused, setPaused] = useState(false),
+    [elapsed, time] = useState(0)
+  const [checked, check] = useState([false, false, false]),
+    [wave, draw] = useState(Array(15).fill(0))
+  const state = useRef({
+    from: performance.now(),
+    previous: 0,
+    sound: 0,
+    done: false,
+    paused: false,
+  })
+  const [warning, warn] = useState(false)
+  const timer = state.current
+  function elapsedMs() {
+    return timer.previous + (timer.paused ? 0 : performance.now() - timer.from)
+  }
+  function end() {
+    if (timer.done) return
+    timer.done = true
+    finish({
+      checked,
+      eligible: !mic || timer.sound >= 5,
+      elapsed: Math.min(s.seconds, Math.floor(elapsedMs() / 1000)),
+    })
+  }
+  function pause() {
+    if (timer.paused) {
+      device?.resume()
+      timer.from = performance.now()
+    } else {
+      device?.pause()
+      timer.previous = elapsedMs()
+    }
+    timer.paused = !timer.paused
+    setPaused(timer.paused)
+  }
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (timer.paused || timer.done) return
+      const seconds = elapsedMs() / 1000
+      if (seconds >= s.seconds) {
+        end()
+        return
+      }
+      time(Math.floor(seconds))
+      if (device?.ended) {
+        warn(true)
+        return
+      }
+      const amount = mic
+        ? device.read()
+        : 0.35 + 0.32 * Math.sin(seconds * 9) + 0.23 * Math.sin(seconds * 17)
+      if (mic && amount > 0.012) timer.sound++
+      draw((prev) => [...prev.slice(1), mic ? Math.min(1, amount * 11) : Math.abs(amount)])
+    }, 80)
+    return () => clearInterval(id)
+  }, [checked])
+  return (
+    <>
+      <Heading step={2} paused={paused} demo={!mic} />
+      <div className="content playing">
+        <div className="panel row partner">
+          <Scene s={s} mini />
+          <div className="soft">
+            <b>{s.person}</b>
+            <br />“{s.short}”
+          </div>
+        </div>
+        {video && <Preview stream={video} />}
+        <div className="activeGroup">
+          <div className="panel timer">
+            <div className="digits">
+              {clock(elapsed)} <b>/ {clock(s.seconds)}</b>
+            </div>
+            <progress value={elapsed} max={s.seconds} aria-label="เวลาฝึก" />
+            <div className="wave" aria-hidden="true">
+              {wave.map((n, i) => (
+                <i key={i} style={{ height: paused ? 5 : 5 + 36 * n }} />
+              ))}
+            </div>
+            <div className="row">
+              <span className="pill">
+                {video ? <Video /> : <VideoOff />}
+                {video ? 'พรีวิวกล้อง' : 'โหมดเสียงล้วน'}
+              </span>
+              <span className="pill green">
+                <Mic />
+                {paused
+                  ? 'พักเสียงแล้ว'
+                  : !mic
+                    ? 'เสียงจำลอง'
+                    : warning
+                      ? 'ไมค์หยุดทำงาน'
+                      : 'ไมค์กำลังบันทึก'}
+              </span>
+            </div>
+          </div>
+          <div className="panel checklist">
+            <h2>
+              <ListChecks />
+              เช็กประเด็นระหว่างพูด
+            </h2>
+            <small>แตะข้อที่พูดแล้วเพื่อรับดาวและ EXP</small>
+            {s.goals.map((g, i) => (
+              <button
+                key={g}
+                aria-pressed={checked[i]}
+                className={checked.indexOf(false) === i ? 'nextGoal' : ''}
+                onClick={() => check((old) => old.map((x, j) => (j === i ? !x : x)))}
+              >
+                {checked[i] ? <CircleCheck /> : <Circle />}
+                {i + 1}. {g}
+              </button>
+            ))}
+          </div>
+          {guided && (
+            <div className="panel">
+              <h2>
+                <BookOpen />
+                สคริปต์ตัวอย่าง
+              </h2>
+              <Script s={s} />
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="actions">
+        <div className="row">
+          <button onClick={pause}>
+            {paused ? <Play /> : <Pause />}
+            {paused ? 'พูดต่อ' : 'พักเสียง (Pause)'}
+          </button>
+          <button className="primary" onClick={end}>
+            <Square />
+            จบภารกิจ →
+          </button>
+        </div>
+        <button className="link" onClick={restart}>
+          เริ่มด่านใหม่
+        </button>
+      </div>
+    </>
+  )
+}

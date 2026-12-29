@@ -1,54 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Mic, VideoOff, NotebookText, CheckCircle2 } from 'lucide-react'
-import { clock } from './stages'
+import React, { useState, useRef, useEffect } from 'react'
+import { ArrowRight, Mic, NotebookText, VideoOff } from 'lucide-react'
+import { clock } from '../shared/clock.js'
 import { cueIndex, startSession, recordingError } from './recordingSession.js'
+import { sample, previewSession } from './demo.js'
+import Checkpoint from './Checkpoint.jsx'
 
-const sample = {
-  topic: 'Why did you survey only first-year students?',
-  targetSeconds: 180,
-  cues: [
-    ['Research question', 'First-year experience'],
-    [
-      'Demographics — First-year student sample group',
-      'Method — Online survey & short follow-up',
-      'Sample limitations — Scope & generalizability',
-    ],
-    ['Key findings', 'Next steps — Include other year groups'],
-  ],
-}
 const sections = ['Intro (เกริ่นนำ)', 'Body (เนื้อหาหลัก)', 'Conclusion (สรุป)']
-
-function previewSession() {
-  const start = performance.now()
-  return {
-    preview: true,
-    elapsed: () => 102 + Math.floor((performance.now() - start) / 1000),
-    read: () => Math.random() / 9,
-    finish: () => Promise.resolve(),
-  }
-}
-
-function Checkpoint({ result, exit, retry }) {
-  const [url, setUrl] = useState()
-  useEffect(() => {
-    const src = URL.createObjectURL(result.audio)
-    setUrl(src)
-    return () => URL.revokeObjectURL(src)
-  }, [result])
-  return (
-    <div className="panel recSetup">
-      <CheckCircle2 />
-      <h1>บันทึกเสียงแล้ว • {clock(result.durationSeconds)}</h1>
-      <p>ขั้นที่ 4/5 • ตัวอย่างจุดส่งต่อไฟล์เสียง ยังไม่มีการวิเคราะห์</p>
-      <audio controls src={url} aria-label="ฟังเสียงที่บันทึก" />
-      <small>เสียงจะถูกล้างเมื่อออกจากหน้านี้</small>
-      <button className="accentAction" onClick={retry}>
-        ซ้อมอีกครั้ง
-      </button>
-      <button onClick={exit}>กลับแผนที่</button>
-    </div>
-  )
-}
 
 export default function Presentation({ setup = sample, onExit, onComplete }) {
   const [phase, setPhase] = useState('ready')

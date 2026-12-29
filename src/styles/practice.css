@@ -1,0 +1,239 @@
+.practice {
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  min-height: 100dvh;
+}
+.heading {
+  padding: 16px 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.heading h1 {
+  position: relative;
+  line-height: 34px;
+}
+.back {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.step {
+  color: var(--green);
+  font-weight: 600;
+  margin: 11px 4px 0;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dots i {
+  height: 8px;
+  width: 8px;
+  border-radius: 6px;
+  background: var(--line);
+}
+.dots .past,
+.dots .now {
+  background: var(--green);
+}
+.dots .now {
+  width: 20px;
+}
+.content,
+.activeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.content {
+  padding: 13px 16px;
+  flex: 1;
+}
+.panel,
+.soft,
+.option {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 2px 1px #56321006;
+}
+.soft,
+.option {
+  background: var(--cream);
+  box-shadow: none;
+}
+.story {
+  padding: 0;
+  overflow: hidden;
+}
+.scene {
+  position: relative;
+  aspect-ratio: 2.22;
+  background: center / cover no-repeat;
+}
+.scene.cafe {
+  background-image: url(/practice/cafe.png);
+}
+.scene.cafe.ending {
+  background-image: url(/practice/cafe-end.png);
+}
+.scene.info {
+  background-image: url(/practice/info.png);
+}
+.scene.class {
+  background-image: url(/practice/class.png);
+}
+.scene:not(.cafe) {
+  background-size: 100% auto;
+  background-position: center 7%;
+}
+.scene.ending:not(.cafe) {
+  background-position: center 91%;
+}
+.scene.ending.class {
+  background-position: center 85%;
+}
+.scene .pill {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  background: #fffdf7ed;
+}
+.scene .pill svg,
+.quote svg,
+.recap svg,
+.partner b {
+  color: var(--green);
+}
+.quote {
+  display: flex;
+  gap: 9px;
+  padding: 10px 14px;
+  margin: 14px;
+}
+.goal {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 400;
+}
+.goal b {
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 100%;
+  text-align: center;
+  width: 20px;
+  line-height: 20px;
+  height: 20px;
+  flex: none;
+}
+.option {
+  margin-top: 10px;
+  text-align: left;
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 5px 10px;
+  padding: 12px;
+}
+.option[aria-pressed='true'] {
+  border: 2px solid var(--green);
+  background: #f5faf3;
+  padding: 11px;
+}
+.option .pill {
+  background: var(--paper);
+  color: var(--muted);
+}
+.option > svg {
+  width: 31px;
+  height: 31px;
+  padding: 7px;
+}
+.option small {
+  grid-column: 2/-1;
+}
+.script p {
+  margin-top: 9px;
+  line-height: 1.6;
+}
+.script b {
+  color: var(--green);
+}
+.devices {
+  padding: 0 16px 12px;
+}
+.toggle {
+  padding: 12px 0;
+  background: none;
+  width: 100%;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.toggle + .toggle {
+  border-top: 1px solid var(--line);
+}
+.toggle i {
+  border-radius: 24px;
+  background: var(--line);
+  padding: 3px;
+  width: 44px;
+  margin-left: auto;
+}
+.toggle i:before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.toggle[aria-checked='true'] i {
+  background: var(--green);
+}
+.toggle[aria-checked='true'] i:before {
+  margin-left: auto;
+}
+.preview {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  border-radius: 12px;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--cream);
+  padding: 14px 16px max(18px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.actions [role='alert'] {
+  color: #ae321d;
+  margin-bottom: 8px;
+}
+.actions .row button {
+  flex: 1;
+  min-height: 46px;
+  font-size: 14px;
+  padding: 8px;
+}
+.link {
+  margin: auto;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  text-decoration: underline;
+  font-weight: 600;
+  padding: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.link:disabled {
+  color: #64748b;
+  text-decoration: none;
+}

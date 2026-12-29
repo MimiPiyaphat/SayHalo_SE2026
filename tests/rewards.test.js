@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { award, credit, initial, level, readProgress, stages, storageKey } from './stages.js'
+import {
+  award,
+  credit,
+  initial,
+  level,
+  readProgress,
+  storageKey,
+} from '../src/practice/progress.js'
+import { stages } from '../src/practice/stages.js'
 
 for (const [index, s] of stages.entries()) {
   test(s.title + ' has a line for every goal and both reward modes', () => {

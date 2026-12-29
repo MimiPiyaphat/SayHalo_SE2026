@@ -1,0 +1,242 @@
+dialog {
+  border: 0;
+  border-radius: 24px;
+  background: #fffaf0;
+  color: inherit;
+  text-align: center;
+  padding: 0;
+  width: min(90vw, 350px);
+}
+dialog::backdrop {
+  background: #18263477;
+}
+.worldDialog {
+  width: min(100vw, 480px);
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: auto;
+  border-radius: 0;
+  background: linear-gradient(#16203b, #24335a);
+}
+.worldSheet {
+  touch-action: pan-y;
+  user-select: none;
+  height: 100%;
+  overflow: hidden;
+}
+.worldSheet .close {
+  z-index: 1;
+  top: 20px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  color: white;
+  background: #ffffff20;
+  border: 1px solid #ffffff40;
+  box-shadow: none;
+}
+.worldTrack {
+  display: flex;
+  height: 100%;
+}
+.spotlight {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  --accent: #137340;
+  --light: #55bf76;
+  --shadow: #104827;
+  --halo: #8adbb9;
+}
+.spotlight:last-child {
+  --accent: #be4d13;
+  --light: #ffa84b;
+  --shadow: #913607;
+  --halo: #ffd37a;
+}
+.sky {
+  flex: 1;
+  min-height: 100px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background:
+    radial-gradient(#fff9 1px, transparent 1.5px) 10px 12px/87px 113px,
+    radial-gradient(#fff6 0.7px, transparent 1px) 0 0/51px 67px;
+}
+.sky:before,
+.sky:after {
+  content: '✦';
+  position: absolute;
+  left: 14%;
+  top: 24%;
+  color: #a5ddd6;
+  font-size: 22px;
+}
+.sky:after {
+  left: 83%;
+  top: 67%;
+  color: #ffecaf;
+  font-size: 16px;
+}
+.sky img {
+  grid-area: 1/1;
+  width: min(224px, 60vw, 36dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--halo);
+  box-shadow: 0 0 48px color-mix(in srgb, var(--halo) 36%, transparent);
+}
+.worldTrack,
+.sky img {
+  transition: transform 0.45s cubic-bezier(0.22, 0.68, 0.25, 1);
+}
+.worldTrack[data-dragging='true'],
+.worldTrack[data-dragging='true'] img {
+  transition: none;
+}
+.details {
+  background: #fffdf7;
+  border-radius: 28px 28px 0 0;
+  padding: 16px 20px max(24px, env(safe-area-inset-bottom));
+  color: #293950;
+}
+.details:before {
+  content: '';
+  display: block;
+  margin: 0 auto 16px;
+  width: 40px;
+  height: 4px;
+  background: #fae6ca;
+  border-radius: 6px;
+}
+.details h1,
+.details button {
+  background: linear-gradient(var(--light), var(--accent) 55%);
+  color: white;
+  border-radius: 40px;
+  box-shadow: 0 4px var(--shadow);
+  font-size: 16px;
+  line-height: 22px;
+}
+.details h1 {
+  width: fit-content;
+  padding: 6px 20px;
+  margin: auto;
+}
+.details p {
+  font:
+    12px/17px Tahoma,
+    sans-serif;
+  color: #53647a;
+  margin: 10px 0 16px;
+}
+.details ul {
+  margin: 0 0 16px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  border: 1px solid #f4e5cd;
+  border-radius: 16px;
+  background: #fff9ee;
+  text-align: left;
+  font:
+    clamp(12px, 3.4vw, 14px)/1.5 Tahoma,
+    sans-serif;
+}
+.details li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.details li svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  color: var(--accent);
+  background: #0001;
+  border-radius: 50%;
+}
+.details button {
+  width: 100%;
+  height: 50px;
+  padding: 0;
+}
+.details button:disabled {
+  cursor: default;
+}
+.worldSheet .worldArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  background: #182642e6;
+  color: #fffdf7;
+  border: 1px solid #ffffff66;
+  box-shadow: 0 3px 10px #0b122644;
+}
+.worldArrow.previous {
+  left: 0;
+  border-radius: 0 24px 24px 0;
+}
+.worldArrow.next {
+  right: 0;
+  border-radius: 24px 0 0 24px;
+}
+.worldSheet .worldArrow svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.5;
+}
+.worldDots {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+}
+.worldDots button {
+  padding: 8px;
+  background: none;
+  box-shadow: none;
+}
+.worldDots button:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ccc;
+}
+.worldDots button[aria-pressed='true']:before {
+  background: #344764;
+}
+@media (prefers-reduced-motion: reduce) {
+  .worldTrack,
+  .sky img {
+    transition: none;
+  }
+  .sky img {
+    transform: none !important;
+  }
+}
+@media (max-height: 540px) {
+  .worldSheet {
+    overflow-y: auto;
+  }
+  .worldTrack {
+    height: auto;
+    min-height: 100%;
+  }
+  .worldDots {
+    display: none;
+  }
+}
+
+.worldSheet .close svg {
+  width: 23px;
+  height: 23px;
+}

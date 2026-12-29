@@ -1,0 +1,31 @@
+.lockBadge, .recSetup > svg {
+  display: grid;
+  place-items: center;
+  color: #99410b;
+  background: radial-gradient(#ffeda8, #ffdab1);
+  border: 3px solid #fff4d6;
+  border-radius: 18px;
+  box-shadow: var(--rim);
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+.lockBadge svg { width: 28px; height: 28px }
+.unlockCost { background: #fff5d8; color: #793609 }
+.accentAction {
+  background: linear-gradient(#cc4b0b, #a33408);
+  color: white;
+  border: 0;
+  min-height: 50px;
+  box-shadow: 0 4px #812708;
+}
+.accentAction:disabled { background: #e9e5db; color: #625b52; box-shadow: none }
+.cancelUnlock { border: 0; box-shadow: none; background: transparent; padding: 5px }
+.saveWarning { position: absolute; bottom: 90px; left: 10%; background: white; color: #993300; padding: 8px }
+.interview { --place: 81% 43% }
+.meeting { --place: 19% 29% }
+.pitch { --place: 85% 13% }
+:is(.badgePic, .scene, .scene.mini):is(.interview, .meeting, .pitch) {
+  background: url(/practice/campus.png) var(--place) / 300% auto;
+}
+.scene:not(.mini):is(.interview, .meeting, .pitch) { background-size: 166% auto }
