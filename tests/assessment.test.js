@@ -16,7 +16,7 @@ import {
 const cafe = stages[0]
 const raw = (n) => 'Hello cold ' + 'nice '.repeat(n - 2)
 const attempt = (n, opts = {}) => assess(cafe, { raw: raw(n), elapsed: 20, ...opts })
-for (const s of stages.slice(0, 3)) {
+for (const s of stages) {
   test(s.id + ' full demo and sample script meet mission criteria', () => {
     const demo = demoAt(s, s.seconds)
     assert.equal(demo.raw, s.sample)
@@ -89,10 +89,10 @@ test('silence and explicit breaks', () => {
   assert.deepEqual(m.report(), { signal: true, gaps: [[21, 24]] })
 })
 
-test('only the three initial locations use review and flat awards', () => {
+test('all six missions use review and flat awards', () => {
   assert.deepEqual(
     stages.filter((s) => s.reviewSpeech).map((s) => s.id),
-    ['cafe', 'info', 'class'],
+    ['cafe', 'info', 'class', 'interview', 'meeting', 'pitch'],
   )
   const paid = unlock(initial, stages[3])
   const next = credit(paid, 0, attempt(45), 'first')
@@ -120,3 +120,31 @@ test('previous edit-stage save keeps all three scores when moving to six mission
     else delete globalThis.localStorage
   }
 })
+
+for (const [index, milestones] of [[3, [30, 70, 85]], [4, [30, 60, 100]], [5, [30, 60, 160]]]) {
+  const stage = stages[index]
+  test(stage.id + ' checks each goal independently and awards EXP once after unlocking', () => {
+    const paid = unlock({ ...initial, total: stage.cost, available: stage.cost }, stage)
+    assert.equal(paid.available, 0)
+    assert.deepEqual(mockGoals(stage, 'unrelated speech'), [false, false, false])
+    stage.script.forEach((line, i) => {
+      assert.deepEqual(mockGoals(stage, line), stage.goals.map((_, j) => j === i))
+    })
+    for (const elapsed of [4, 10, ...milestones]) {
+      const attempt = { ...demoAt(stage, elapsed), elapsed }
+      const stars = milestones.indexOf(elapsed) + 1
+      for (const seen of [false, true]) {
+        const result = assess(stage, { ...attempt, seen })
+        const xp = stars === 0 ? 0 : seen ? 50 : 75
+        assert.equal(result.stars, stars)
+        assert.equal(result.xp, xp)
+        if (!xp) continue
+        const saved = credit(paid, index, result, 'attempt')
+        assert.equal(saved.available, xp)
+        assert.equal(saved.total, stage.cost + xp)
+        assert.equal(saved.stars[index], stars)
+        assert.equal(credit(saved, index, result, 'attempt'), saved)
+      }
+    }
+  })
+}

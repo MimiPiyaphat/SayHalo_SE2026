@@ -1,11 +1,11 @@
-// US-25a: one shared pass threshold for the three introductory missions.
+// US-25a: one shared pass threshold for all practice missions.
 export const MIN_WORDS = 45
 export const MIN_SECONDS = 5
 export const words = (text) => text.match(/[A-Za-z]+(?:['’][A-Za-z]+)*/g) ?? []
 export const paceLabel = (wpm) => (wpm < 120 ? 'ช้าไป' : wpm > 150 ? 'เร็วไป' : 'เหมาะสม')
 export const longPauses = (gaps) => gaps.filter(([start, end]) => end - start > 2 + 1e-8)
 
-// Explicitly simulated speech timeline. The three sample transcripts are not
+// Explicitly simulated speech timeline. The sample transcripts are not
 // transcriptions of the microphone. Active seconds exclude the Pause button.
 export function demoAt(s, elapsed) {
   const t = Math.max(0, Math.min(elapsed, s.seconds))
@@ -57,6 +57,21 @@ const cues = {
       /\b(why|overall|conclusion|sum up|in short|so)\b/,
       /\b(what do you|do you|would you|how about|what about)\b/,
     ],
+  ],
+  interview: [
+    [/\b(my name is|i am|i'm|i’m|i study)\b/, /\b(engineering|computer science|major|degree)\b/],
+    [/\b(built|created|designed|developed|implemented)\b/, /\b(cut|reduced|saved|improved|increased)\b/],
+    [/\b(join|apply|internship|position)\b/, /\b(because|learn|grow|contribute)\b/],
+  ],
+  meeting: [
+    [/\b(finished|completed|delivered|shipped)\b/, /\b(dashboard|filters?|feature|page|report)\b/],
+    [/\b(missing|without|waiting for|need)\b/, /\b(data|records|file)\b/, /\b(cannot|blocked|delay|release)\b/],
+    [/\b(could you|can you|please|would you)\b/, /\b(send|share|provide|prepare)\b/, /\b(today|tomorrow|friday|by noon|before lunch)\b/],
+  ],
+  pitch: [
+    [/\bstudents?\b/, /\b(rarely|afraid|struggle|limited|lack|hard)\b/, /\b(speak|speaking|presentation|practice)\b/],
+    [/\b(app|platform|tool|product)\b/, /\b(feedback|rehearse|simulates|coaching)\b/],
+    [/\b(help|introduce|support|fund|partner)\b/, /\b(pilot|trial|schools?)\b/],
   ],
 }
 export const mockGoals = (stage, text) =>
