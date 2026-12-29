@@ -38,7 +38,7 @@ export default function Summary({ s, result: r, progress: p, saved, restart, onM
           </div>
           <progress value={p.total % 300} max="300" />
           <div>
-            Level {level(p.total)} • {p.total % 300} / 300 EXP (Available {p.total} EXP)
+            Level {level(p.total)} • {p.total % 300} / 300 EXP (Available {p.available} EXP)
           </div>
           {!saved && <small>เบราว์เซอร์ไม่อนุญาตให้บันทึกความคืบหน้า</small>}
         </div>
