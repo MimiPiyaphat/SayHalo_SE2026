@@ -77,14 +77,97 @@ export const stages = [
     success: 'อธิบายได้เห็นภาพ! Dr. Lee และเพื่อน ๆ พร้อมแลกเปลี่ยนความคิดเห็น',
     example: [115, 3, 2],
   },
+  {
+    id: 'interview',
+    title: 'ห้องสัมภาษณ์',
+    en: 'Interview',
+    cost: 150,
+    role: 'ผู้สมัครสหกิจศึกษา',
+    level: 'กลาง',
+    seconds: 90,
+    person: 'Anna',
+    about: 'HR',
+    listener: 'HR และหัวหน้าทีมวิศวกร',
+    skill: 'เล่าประสบการณ์และเชื่อมโยงกับงาน',
+    question: 'Tell us about a project you worked on. Why would you like to join our team?',
+    short: 'Why would you like to join our team?',
+    goals: ['แนะนำตัวและสาขาที่เรียน', 'เล่าบทบาทและผลลัพธ์ในโครงการ', 'อธิบายเหตุผลที่สมัคร'],
+    script: [
+      'I study software engineering.',
+      'I built a booking form that cut waiting time in half.',
+      'I want to learn how your team tests new features.',
+    ],
+    success: 'Anna เข้าใจประสบการณ์และแรงจูงใจของคุณแล้ว',
+    example: [128, 2, 1],
+  },
+  {
+    id: 'meeting',
+    title: 'ประชุมออนไลน์',
+    en: 'Meeting',
+    cost: 300,
+    role: 'หัวหน้าทีม',
+    level: 'กลาง',
+    seconds: 120,
+    person: 'Sam',
+    about: 'Project Manager',
+    listener: 'ทีมพัฒนาและผู้จัดการ',
+    skill: 'รายงานความคืบหน้าและขอความช่วยเหลือ',
+    question: 'What have you finished this week, and what is blocking the release?',
+    short: 'What is blocking the release?',
+    goals: ['รายงานงานที่เสร็จ', 'ระบุปัญหาและผลกระทบ', 'ขอความช่วยเหลือพร้อมกำหนดเวลา'],
+    script: [
+      'We finished the new dashboard.',
+      'We need test data before we can release it.',
+      'Could you send the sample data by Friday?',
+    ],
+    success: 'Sam เข้าใจอุปสรรคและกำหนดส่งงานแล้ว',
+    example: [124, 3, 1],
+  },
+  {
+    id: 'pitch',
+    title: 'หอประชุม Pitch',
+    en: 'Pitch',
+    cost: 500,
+    role: 'ผู้ก่อตั้งสตาร์ตอัป',
+    level: 'ยาก',
+    seconds: 180,
+    person: 'Kim',
+    about: 'Investor',
+    listener: 'นักลงทุนและกรรมการ',
+    skill: 'นำเสนอคุณค่าและชวนผู้ฟังลงมือทำ',
+    question: 'What problem are you solving and why should we support your idea?',
+    short: 'Why should we support your idea?',
+    goals: ['เปิดด้วยปัญหาของผู้ใช้', 'อธิบายทางออกและจุดเด่น', 'ปิดด้วยข้อเสนอที่ชัดเจน'],
+    script: [
+      'Students rarely get to practice speaking in public.',
+      'Our app simulates real talks and gives instant feedback.',
+      'Help us run a pilot in ten schools.',
+    ],
+    success: 'Kim เห็นคุณค่าของแนวคิดและเข้าใจข้อเสนอแล้ว',
+    example: [130, 3, 2],
+  },
 ]
-export const locked = [
-  ['ห้องสัมภาษณ์', 150],
-  ['ประชุมออนไลน์', 300],
-  ['หอประชุม Pitch', 500],
-]
+export function access(progress, stage) {
+  const locked = !!stage.cost && !progress.unlocked.includes(stage.id)
+  return { locked, missing: locked ? Math.max(0, stage.cost - progress.available) : 0 }
+}
+export function unlock(progress, stage) {
+  const { locked, missing } = access(progress, stage)
+  if (!locked || missing) return progress
+  return {
+    ...progress,
+    available: progress.available - stage.cost,
+    unlocked: [...progress.unlocked, stage.id],
+  }
+}
 export const storageKey = 'sayhalo.practice.v1'
-export const initial = { total: 150, stars: [3, 2, 0], last: null }
+export const initial = {
+  total: 150,
+  available: 150,
+  unlocked: [],
+  stars: [3, 2, 0, 0, 0, 0],
+  last: null,
+}
 export function readProgress() {
   try {
     const v = JSON.parse(localStorage.getItem(storageKey))
@@ -92,10 +175,22 @@ export function readProgress() {
       Number.isSafeInteger(v?.total) &&
       v.total >= 0 &&
       Array.isArray(v.stars) &&
-      v.stars.length === 3 &&
+      [3, stages.length].includes(v.stars.length) &&
       v.stars.every((n) => Number.isInteger(n) && n >= 0 && n <= 3)
-    )
-      return v
+    ) {
+      const unlocked = stages.filter(
+        (s) => s.cost && Array.isArray(v.unlocked) && v.unlocked.includes(s.id),
+      )
+      const spent = unlocked.reduce((sum, s) => sum + s.cost, 0)
+      if (spent > v.total) return initial
+      return {
+        total: v.total,
+        available: v.total - spent,
+        last: v.last,
+        unlocked: unlocked.map((s) => s.id),
+        stars: stages.map((_, i) => v.stars[i] ?? 0),
+      }
+    }
   } catch {}
   return initial
 }
@@ -108,6 +203,8 @@ export function award(checked, seen, eligible) {
 export function credit(previous, index, reward, id) {
   if (previous.last === id) return previous
   return {
+    ...previous,
+    available: previous.available + reward.xp,
     total: previous.total + reward.xp,
     stars: previous.stars.map((n, i) => (i === index ? Math.max(n, reward.stars) : n)),
     last: id,

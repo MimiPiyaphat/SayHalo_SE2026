@@ -22,9 +22,10 @@ import {
   BookOpen,
   ArrowRight,
 } from 'lucide-react'
-import { stages, locked, readProgress, credit, level, storageKey } from './stages'
+import { stages, access, unlock, readProgress, credit, level, storageKey } from './stages'
 import Practice from './Practice'
 import './style.css'
+import Presentation from './Presentation'
 
 const worlds = [
   {
@@ -51,7 +52,7 @@ const worlds = [
   },
 ]
 
-function WorldSheet({ close }) {
+function WorldSheet({ close, present }) {
   const [presentation, select] = useState(true)
   const start = useRef(null)
   const [drag, setDrag] = useState(null)
@@ -126,9 +127,7 @@ function WorldSheet({ close }) {
                   </li>
                 ))}
               </ul>
-              <button disabled={Boolean(index)} onClick={close}>
-                {action}
-              </button>
+              <button onClick={index ? present : close}>{action}</button>
             </div>
           </div>
         ))}
@@ -154,7 +153,7 @@ function WorldSheet({ close }) {
   )
 }
 
-const buildings = [...stages.map((s) => s.title + ' (' + s.en + ')'), ...locked.map((l) => l[0])]
+const buildings = stages.map((s) => (s.cost ? s.title : s.title + ' (' + s.en + ')'))
 const positions = [83, 71, 58, 44, 31, 16]
 // Silhouettes traced on campus.png in a 400 × 900 coordinate system.
 const outlines = [
@@ -175,7 +174,7 @@ function Stars({ n }) {
   )
 }
 function Brief({ stage: s, index, stars, start }) {
-  const Icon = [Coffee, Info, BookOpen][index]
+  const Icon = [Coffee, Info, BookOpen, UserRound, UsersRound, Mic][index]
   return (
     <div className="brief">
       <div className="handle" />
@@ -187,7 +186,7 @@ function Brief({ stage: s, index, stars, start }) {
           </h2>
           <div className="row">
             <span className="pill green">
-              {s.level} ({index === 2 ? 'Medium' : 'Easy'})
+              {s.level} ({index < 2 ? 'Easy' : index === 5 ? 'Hard' : 'Medium'})
             </span>
             <span className="pill gold">
               <Stars n={stars} /> {stars}/3
@@ -225,7 +224,58 @@ function Brief({ stage: s, index, stars, start }) {
     </div>
   )
 }
-function MapView({ progress: p, enter, labels, toggle }) {
+function UnlockSheet({ stage, index, progress, confirm, close }) {
+  const { missing } = access(progress, stage)
+  return (
+    <div className="brief">
+      <div className="handle" />
+      <div className="row">
+        <div className="lockBadge">
+          <LockKeyhole />
+        </div>
+        <div>
+          <h2>
+            ด่านที่ {index + 1}: {stage.title}
+            {stage.id === 'interview' && 'ฝึกงาน'}
+          </h2>
+          <span className="pill peach">
+            {stage.level} ({index === 5 ? 'Hard' : 'Medium'})
+          </span>
+        </div>
+      </div>
+      <div className="row wrap">
+        <span className="pill">
+          <UserRound />
+          บทบาท: {stage.role}
+        </span>
+        <span className="pill">
+          <Clock />
+          เวลา: {stage.seconds} วินาที{index === 3 && ' (2 ช่วง)'}
+        </span>
+        <span className="pill">
+          <UsersRound />
+          ผู้ฟัง: {stage.listener}
+        </span>
+      </div>
+      <div className="panel unlockCost">
+        <h2>ใช้ {stage.cost} EXP เพื่อปลดล็อกด่านนี้</h2>
+        <p>EXP คงเหลือของคุณ: {progress.available} EXP</p>
+        <p>
+          {missing
+            ? `ต้องการอีก ${missing} EXP เพื่อปลดล็อก`
+            : 'ปลดล็อกแล้ว EXP รวมและเลเวลจะไม่ลดลง'}
+        </p>
+      </div>
+      <button className="accentAction" disabled={!!missing} onClick={confirm}>
+        <LockKeyhole /> ยืนยันปลดล็อกด้วย {stage.cost} EXP
+      </button>
+      <button className="cancelUnlock" onClick={close}>
+        ยกเลิก
+      </button>
+    </div>
+  )
+}
+function MapView({ progress: p, enter, labels, toggle, persist, saved }) {
   const modal = useRef(null)
   const [selected, select] = useState(null)
   const [highlight, setHighlight] = useState(null)
@@ -238,57 +288,70 @@ function MapView({ progress: p, enter, labels, toggle }) {
     if (selected !== null) modal.current.showModal()
   }, [selected])
   const s = stages[selected],
-    lock = locked[selected - 3]
+    lock = s && access(p, s).locked
   const world = selected === 'โลกพรีเซนต์จริง'
   const name = buildings[selected] || selected
   return (
     <main className="campus" aria-label="แผนที่ภารกิจ">
       <div className="terrain">
-        {buildings.map((title, i) => (
-          <button
-            key={title}
-            className={'building ' + (i % 2 ? 'east' : 'west') + (highlight === i ? ' chosen' : '')}
-            style={{ top: positions[i] + '%' }}
-            onClick={() => open(i)}
-            aria-label={title}
-          >
-            <svg
-              className="buildingGlow"
-              aria-hidden="true"
-              viewBox={`${i % 2 ? 212 : 40} ${positions[i] * 9 - 61.2} 148 122.4`}
-              preserveAspectRatio="none"
+        {buildings.map((title, i) => {
+          const { locked, missing } = access(p, stages[i])
+          const status = missing ? `ขาด ${missing} EXP` : 'พร้อมปลดล็อก'
+          return (
+            <button
+              key={title}
+              className={
+                'building ' + (i % 2 ? 'east' : 'west') + (highlight === i ? ' chosen' : '')
+              }
+              style={{ top: positions[i] + '%' }}
+              onClick={() => open(i)}
+              aria-label={locked ? title + ' ' + status : title}
             >
-              <defs>
-                <filter id={`halo-${i}`} x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
-                  <feGaussianBlur stdDeviation="8" />
-                  <feComponentTransfer>
-                    <feFuncA type="linear" slope="1.65" />
-                  </feComponentTransfer>
-                  <feComposite in2="SourceAlpha" operator="out" />
-                </filter>
-              </defs>
-              <path d={outlines[i]} filter={`url(#halo-${i})`} />
-            </svg>
-            {labels && (
-              <span className="tag">
-                <b>
-                  {i > 2 ? <LockKeyhole /> : <i className={i === 2 ? 'medium' : ''} />}
-                  {title}
-                </b>
-                {i > 2 ? (
-                  <span className="pill gold">{locked[i - 3][1]} EXP</span>
-                ) : (
-                  <span className="row">
-                    <span className={'pill ' + (i === 2 ? 'peach' : 'green')}>
-                      {stages[i].level}
+              <svg
+                className="buildingGlow"
+                aria-hidden="true"
+                viewBox={`${i % 2 ? 212 : 40} ${positions[i] * 9 - 61.2} 148 122.4`}
+                preserveAspectRatio="none"
+              >
+                <defs>
+                  <filter
+                    id={`halo-${i}`}
+                    x="-50%"
+                    y="-50%"
+                    width="200%"
+                    height="200%"
+                    colorInterpolationFilters="sRGB"
+                  >
+                    <feGaussianBlur stdDeviation="8" />
+                    <feComponentTransfer>
+                      <feFuncA type="linear" slope="1.65" />
+                    </feComponentTransfer>
+                    <feComposite in2="SourceAlpha" operator="out" />
+                  </filter>
+                </defs>
+                <path d={outlines[i]} filter={`url(#halo-${i})`} />
+              </svg>
+              {labels && (
+                <span className="tag">
+                  <b>
+                    {locked ? <LockKeyhole /> : <i className={i >= 2 ? 'medium' : ''} />}
+                    {title}
+                  </b>
+                  {locked ? (
+                    <span className={missing ? 'pill gold' : 'pill green'}>{status}</span>
+                  ) : (
+                    <span className="row">
+                      <span className={'pill ' + (i >= 2 ? 'peach' : 'green')}>
+                        {stages[i].level}
+                      </span>
+                      <Stars n={p.stars[i]} />
                     </span>
-                    <Stars n={p.stars[i]} />
-                  </span>
-                )}
-              </span>
-            )}
-          </button>
-        ))}
+                  )}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
       <header className="hud">
         <div className="profile">
@@ -301,7 +364,7 @@ function MapView({ progress: p, enter, labels, toggle }) {
             </div>
             <progress value={p.total % 300} max="300" />
             <div>
-              {p.total % 300}/300 EXP • Available {p.total}
+              {p.total % 300}/300 EXP • Available {p.available}
             </div>
           </div>
         </div>
@@ -315,6 +378,11 @@ function MapView({ progress: p, enter, labels, toggle }) {
       <button className="event" onClick={() => open('Event x1.2')}>
         <Trophy /> Event x1.2
       </button>
+      {!saved && (
+        <span className="saveWarning" role="alert">
+          บันทึกไม่ได้ ข้อมูลจะหายเมื่อรีโหลด
+        </span>
+      )}
       <footer className="mapNav">
         <button onClick={() => open('ฝึกอิสระ')}>
           <Zap color="#cd5500" /> ฝึกอิสระ
@@ -336,13 +404,21 @@ function MapView({ progress: p, enter, labels, toggle }) {
         }}
       >
         {world ? (
-          <WorldSheet close={close} />
+          <WorldSheet close={close} present={() => enter('presentation')} />
         ) : (
           <>
             <button className="close" aria-label="ปิด" onClick={close}>
               <X />
             </button>
-            {s ? (
+            {lock ? (
+              <UnlockSheet
+                stage={s}
+                index={selected}
+                progress={p}
+                close={close}
+                confirm={() => persist(unlock(p, s))}
+              />
+            ) : s ? (
               <Brief
                 stage={s}
                 index={selected}
@@ -355,13 +431,7 @@ function MapView({ progress: p, enter, labels, toggle }) {
             ) : (
               <article>
                 <h2>{name}</h2>
-                {lock ? (
-                  <p>
-                    🔒 ใช้ {lock[1]} EXP เพื่อปลดล็อก
-                    <br />
-                    คุณมี {p.total} EXP • ยังไม่เปิดในเดโมนี้
-                  </p>
-                ) : selected === 'สถิติ' ? (
+                {selected === 'สถิติ' ? (
                   <>
                     <p>
                       Lv.{level(p.total)} · {p.total % 300}/300 EXP · ฝึกต่อเนื่อง 3 วัน
@@ -414,8 +484,7 @@ function App() {
     [labels, toggle] = useState(true)
   const [progress, setProgress] = useState(readProgress)
   const [saved, setSaved] = useState(true)
-  const save = (reward, id) => {
-    const next = credit(progress, index, reward, id)
+  const persist = (next) => {
     setProgress(next)
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
@@ -424,8 +493,10 @@ function App() {
       setSaved(false)
     }
   }
+  const save = (reward, id) => persist(credit(progress, index, reward, id))
+  if (index === 'presentation') return <Presentation onExit={() => enter(null)} />
   return index === null ? (
-    <MapView {...{ progress, enter, labels, toggle }} />
+    <MapView {...{ progress, enter, labels, toggle, persist, saved }} />
   ) : (
     <Practice {...{ progress, index, save, saved }} onMap={() => enter(null)} />
   )
