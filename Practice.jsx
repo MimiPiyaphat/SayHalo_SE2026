@@ -25,17 +25,7 @@ import { openMic, stopTracks } from './audio'
 
 import { assess, words, demoAt, soundMeter, MIN_WORDS, MIN_SECONDS } from './assessment'
 
-function Heading({ title, step, back, paused, demo, complete, outline }) {
-  const phase = step === 3 ? 6 : step === 2 ? (title ? 5 : 4) : outline ? 3 : 2
-  const captions = [
-    '',
-    'เลือกภารกิจ',
-    'เตรียมตัว',
-    'วางโครงเรื่อง',
-    'ฝึกพูด',
-    'ตรวจบทพูด',
-    complete ? 'สำเร็จ!' : 'สรุปผล',
-  ]
+function Heading({ title, step, back, paused, demo, complete }) {
   return (
     <div className="heading">
       {step === 2 && !title ? (
@@ -58,11 +48,20 @@ function Heading({ title, step, back, paused, demo, complete, outline }) {
       )}
       <div className="step row spread">
         <span>
-          ขั้นที่ {phase}/6 • {captions[phase]}
+          ขั้นที่ {step}/3
+          {step === 1
+            ? ': เนื้อเรื่องและภารกิจ'
+            : step === 3
+              ? complete
+                ? ': สำเร็จ!'
+                : ': จบการฝึก'
+              : title
+                ? ': ตรวจบทพูด'
+                : ': ฝึกพูด'}
         </span>
         <span className="dots">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <i key={i} className={i === phase ? 'now' : i < phase ? 'past' : ''} />
+          {[1, 2, 3].map((i) => (
+            <i key={i} className={i === step ? 'now' : i < step ? 'past' : ''} />
           ))}
         </span>
       </div>
@@ -108,7 +107,7 @@ function Switch({ active, onClick, children }) {
     </button>
   )
 }
-export function Goals({ s }) {
+function Goals({ s }) {
   return (
     <>
       {s.goals.map((goal, i) => (
@@ -117,24 +116,11 @@ export function Goals({ s }) {
           {goal}
         </div>
       ))}
-
-      <small>พูดภาษาอังกฤษอย่างน้อย {MIN_WORDS} คำ</small>
     </>
   )
 }
-export function Choices({ s, mode, compact = false, waiting = false }) {
+function Choices({ s, mode, waiting }) {
   const { guided, seen, choose } = mode
-  if (compact)
-    return (
-      <div className="modes compact">
-        <Switch active={guided} onClick={() => choose(!guided)}>
-          <BookOpen />
-          ดูสคริปต์ตัวอย่าง
-        </Switch>
-        <small>{seen ? 'เปิดดูแล้ว • รอบนี้ได้สูงสุด 50 EXP' : 'พูดเองโดยไม่เปิดสคริปต์ • รับได้ 75 EXP'}</small>
-        {guided && <Script s={s} />}
-      </div>
-    )
   return (
     <div className="panel modes">
       <h2>เลือกรูปแบบการฝึกพูด</h2>
@@ -158,7 +144,11 @@ export function Choices({ s, mode, compact = false, waiting = false }) {
         }}
       >
         <BookOpen />
-        <b>ดูสคริปต์ตัวอย่าง (Guided)</b>
+        <b>
+          ดูสคริปต์ตัวอย่าง
+          <br />
+          (Guided)
+        </b>
         <span className="pill">EXP ปกติ (50 EXP)</span>
         <small>{seen ? 'เปิดสคริปต์แล้ว รอบนี้รับสูงสุด 50 EXP' : 'เปิดดูสคริปต์จะได้รับ EXP ปกติ'}</small>
       </button>
@@ -166,7 +156,8 @@ export function Choices({ s, mode, compact = false, waiting = false }) {
     </div>
   )
 }
-function Outline({ s, setOutline, keywords, setKeywords }) {
+export function PracticeOptions({ s, mode }) {
+  const { keywords, setKeywords, mic, setMic } = mode
   const [text, setText] = useState('')
   const edge = Math.round(s.seconds * 0.15)
   const labels = ['เปิดเรื่อง', 'เนื้อหา', 'ปิดเรื่อง']
@@ -182,10 +173,15 @@ function Outline({ s, setOutline, keywords, setKeywords }) {
     setText('')
   }
   return (
-    <details className="outline" onToggle={(e) => setOutline(e.currentTarget.open)}>
+    <details className="outline">
       <summary>
-        วางโครงเรื่องและเพิ่มคำช่วยจำ <ChevronDown />
+        ตั้งค่าไมค์และคำช่วยจำ <ChevronDown />
       </summary>
+      <Switch active={mic} onClick={() => setMic(!mic)}>
+        <Mic />
+        อัดเสียงจริง
+      </Switch>
+      <small>{mic ? 'ฟังแล้วกรอกบทพูดเองหลังอัด' : 'เดโม • จำลองคลื่นเสียงและข้อความโดยไม่ใช้ไมค์'}</small>
       <div className="ratio">
         <span>15%</span>
         <span>70%</span>
@@ -249,19 +245,12 @@ function MicCheck() {
   )
 }
 function Intro({ s, index, back, begin, video, toggleVideo, waiting, error, cancel, mode }) {
-  const [outline, setOutline] = useState(false)
-  const [keywords, setKeywords] = useState([])
-  const [mic, setMic] = useState(false)
+  const { keywords, mic, setMic } = mode
   const [consent, setConsent] = useState(false)
   const { guided, seen } = mode
   return (
     <>
-      <Heading
-        title={'ด่านที่ ' + (index + 1) + ': ' + s.title}
-        step={1}
-        back={back}
-        outline={outline}
-      />
+      <Heading title={'ด่านที่ ' + (index + 1) + ': ' + s.title} step={1} back={back} />
       <div className="content">
         <div className="panel story">
           <Scene s={s} />
@@ -273,11 +262,10 @@ function Intro({ s, index, back, begin, video, toggleVideo, waiting, error, canc
         <div className="panel">
           <h2>
             <Flag />
-            ภารกิจของคุณ • บทบาท: {s.role} • {s.seconds} วินาที
+            ภารกิจของคุณ • บทบาท {s.role.split(' (')[0]} • {s.seconds} วินาที
           </h2>
 
           <Goals s={s} />
-          <Outline {...{ s, setOutline, keywords, setKeywords }} />
         </div>
         <Choices {...{ s, mode, waiting }} />
         <div className="panel devices">
@@ -285,36 +273,36 @@ function Intro({ s, index, back, begin, video, toggleVideo, waiting, error, canc
             {video ? <Video /> : <VideoOff />}เปิดกล้องฝึกท่าทาง
           </Switch>
           {video && <Preview stream={video} />}
-          <Switch
-            active={mic}
-            onClick={() => {
-              if (!waiting) {
-                setMic(!mic)
-                setConsent(false)
-              }
-            }}
-          >
-            <Mic />
-            อัดเสียงจริง
-          </Switch>
-          <small>
-            {mic
-              ? 'ฟังแล้วกรอกบทพูดเอง • ไม่มีการอัปโหลด • โปรดหลีกเลี่ยงการใส่ชื่อหรือข้อมูลระบุตัวตนของบุคคลอื่น'
-              : 'เดโม • จำลองคลื่นเสียงและข้อความตามเวลาโดยไม่ใช้ไมค์'}
-          </small>
-          <small>กล้องใช้ดูท่าทางเท่านั้น • การวิเคราะห์ AI เป็นแบบจำลอง</small>
           {mic && (
-            <label className="consent">
-              <input
-                type="checkbox"
-                checked={consent}
-                disabled={waiting}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              ยินยอมให้อัดเสียงชั่วคราวในเครื่องจนออกจากผลรอบนี้
-            </label>
+            <>
+              <Switch
+                active={mic}
+                onClick={() => {
+                  if (!waiting) {
+                    setMic(false)
+                    setConsent(false)
+                  }
+                }}
+              >
+                <Mic />
+                อัดเสียงจริง
+              </Switch>
+              <small>
+                ฟังแล้วกรอกบทพูดเอง • ไม่มีการอัปโหลด • โปรดหลีกเลี่ยงการใส่ชื่อหรือข้อมูลระบุตัวตนของบุคคลอื่น
+              </small>
+              <small>กล้องใช้ดูท่าทางเท่านั้น • การวิเคราะห์ AI เป็นแบบจำลอง</small>
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  disabled={waiting}
+                  onChange={(e) => setConsent(e.target.checked)}
+                />
+                ยินยอมให้อัดเสียงชั่วคราวในเครื่องจนออกจากผลรอบนี้
+              </label>
+              {consent && !waiting && <MicCheck />}
+            </>
           )}
-          {mic && consent && !waiting && <MicCheck />}
         </div>
       </div>
       <div className="actions">

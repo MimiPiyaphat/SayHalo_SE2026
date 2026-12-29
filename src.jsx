@@ -23,7 +23,8 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { stages, locked, readProgress, credit, level, storageKey } from './stages'
-import Practice, { Choices, Goals } from './Practice'
+import Practice, { PracticeOptions } from './Practice'
+import { MIN_WORDS } from './assessment'
 import './style.css'
 import './practice-v4.css'
 
@@ -211,12 +212,8 @@ function Brief({ stage: s, index, stars, start, mode }) {
           รางวัล: 50 EXP (พูดเองไม่ดูสคริปต์รับ +50% = 75 EXP)
         </p>
       </div>
-      <div className="briefGoals">
-        <small>ขั้นที่ 1/6 • เลือกภารกิจ</small>
-        <h2>{s.topic}</h2>
-        <Goals s={s} />
-      </div>
-      <Choices s={s} mode={mode} compact />
+      <small>พูดภาษาอังกฤษอย่างน้อย {MIN_WORDS} คำ</small>
+      <PracticeOptions s={s} mode={mode} />
       <button className="primary" onClick={start}>
         เข้าสู่เนื้อเรื่องด่าน <ArrowRight />
       </button>
@@ -392,13 +389,15 @@ function App() {
     [labels, toggle] = useState(true)
   const [progress, setProgress] = useState(readProgress)
   const [saved, setSaved] = useState(true)
-  // One usage flag per mission, carried from the map through the end of that attempt.
+  // Remember the chosen devices and cues per mission. Only the script flag affects EXP.
   const [modes, setModes] = useState({})
   function modeFor(i) {
-    const mode = modes[i] ?? { seen: false, guided: false }
-    const update = (next) => setModes((old) => ({ ...old, [i]: next }))
+    const mode = modes[i] ?? { seen: false, guided: false, keywords: [], mic: false }
+    const update = (next) => setModes((old) => ({ ...old, [i]: { ...mode, ...next } }))
     return {
       ...mode,
+      setMic: (mic) => update({ mic }),
+      setKeywords: (keywords) => update({ keywords }),
       choose: (guided) => update({ seen: mode.seen || guided, guided }),
       reset: () => update({ seen: false, guided: false }),
     }

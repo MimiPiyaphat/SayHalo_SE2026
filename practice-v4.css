@@ -1,33 +1,15 @@
-.brief:has(.briefGoals) {
-  gap: 10px;
-}
-.briefGoals h2 {
-  font-size: 14px;
-  margin: 0;
-}
-.briefGoals small,
 .devices small,
-.goal + small,
 .timer small,
 .review small,
 .review label {
   display: block;
   margin-top: 7px;
 }
-.brief .compact {
-  border-top: 1px solid var(--line);
-  padding: 0;
-}
-.compact .toggle {
-  padding: 8px 0 2px;
-}
-.compact .script p {
+.brief .outline p {
   display: block;
-  font-size: 12px;
 }
-.brief .compact + .primary {
-  position: sticky;
-  bottom: 10px;
+.brief .outline .toggle {
+  font-size: 13px;
 }
 .outline {
   color: var(--green);
@@ -162,4 +144,122 @@
 .micCheck {
   text-align: center;
   margin-top: 10px;
+}
+/* Stitch S6: keep the two mode cards and camera in the same reading order. */
+.step1 .devices {
+  padding-block: 0;
+}
+.step1 .devices:has(.consent),
+.step1 .devices:has(video) {
+  padding-bottom: 12px;
+}
+.step1 .content {
+  gap: 12px;
+}
+.step1 .quote {
+  margin: 12px 14px;
+  padding: 10px 14px;
+}
+.step1 .quote svg,
+.step1 .scene .pill svg,
+.step1 .panel h2 svg,
+.step1 .option > svg path,
+.step1 .option > svg rect {
+  fill: currentColor;
+}
+.step1 .panel:has(.goal),
+.step1 .modes {
+  padding-block: 16px;
+}
+.step1 .goal {
+  margin-top: 10px;
+}
+.step1 .option,
+.step1 .option[aria-pressed='true'] {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  padding: 12px;
+  gap: 4px 9px;
+  margin-top: 10px;
+}
+.step1 .option[aria-pressed='true'] {
+  padding: 11px;
+}
+.step1 .option .pill {
+  grid-column: 3;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.step1 .option:not([aria-pressed='true']) > svg {
+  background: var(--paper);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.step1 .option[aria-pressed='true'] > svg,
+.step1 .option[aria-pressed='true'] .pill {
+  background: var(--mint);
+  color: var(--green);
+}
+.step1 .option small {
+  font-weight: 500;
+}
+.step1 .devices .toggle {
+  padding: 12px 0;
+}
+.step1 .script {
+  font-size: 14px;
+  padding: 0 2px;
+}
+.step1 .option b {
+  font-weight: 700;
+}
+@media (max-width: 380px), (max-height: 875px) {
+  .step1 .heading {
+    padding-block: 11px 8px;
+  }
+  .step1 .step {
+    margin-top: 8px;
+  }
+  .step1 .actions {
+    padding-block: 8px max(13px, env(safe-area-inset-bottom));
+  }
+  .step1 .content {
+    gap: 9px;
+    padding: 10px 13px;
+  }
+  .step1 .panel:has(.goal),
+  .step1 .modes {
+    padding: 11px 12px;
+  }
+  .step1 .option,
+  .step1 .option[aria-pressed='true'] {
+    font-size: 13px;
+    gap: 4px 6px;
+    padding: 9px;
+  }
+  .step1 .option[aria-pressed='true'] {
+    padding: 8px;
+  }
+  .step1 .option .pill {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  .step1 .goal {
+    margin-top: 6px;
+  }
+  .step1 .quote {
+    margin: 10px;
+    padding: 8px 10px;
+  }
+  .step1 .devices .toggle {
+    padding: 9px 0;
+  }
+}
+@media (max-width: 350px) {
+  .step1 .option,
+  .step1 .option[aria-pressed='true'] {
+    grid-template-columns: auto 1fr;
+  }
+  .step1 .option .pill {
+    grid-column: 2;
+  }
 }
