@@ -9,9 +9,9 @@ import { Brief } from './StageBrief.jsx'
 import Stars from './Stars.jsx'
 import UnlockSheet from './UnlockSheet.jsx'
 
-export default function MapView({ progress: p, enter, labels, toggle, persist, saved }) {
+export default function MapView({ showWorld, progress: p, enter, labels, toggle, persist, saved }) {
   const modal = useRef(null)
-  const [selected, select] = useState(null)
+  const [selected, select] = useState(showWorld ? worlds[1].title : null)
   const [highlight, setHighlight] = useState(null)
   const open = (id) => {
     setHighlight(typeof id === 'number' ? id : null)

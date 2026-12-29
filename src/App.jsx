@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import MapView from './map/MapView.jsx'
 import Practice from './practice/Practice.jsx'
-import Presentation from './presentation/Presentation.jsx'
+import PrepSetup from './presentation/PrepSetup.jsx'
 import { readProgress, credit, storageKey } from './practice/progress.js'
 
 export default function App() {
@@ -19,9 +19,9 @@ export default function App() {
     }
   }
   const save = (reward, id) => persist(credit(progress, index, reward, id))
-  if (index === 'presentation') return <Presentation onExit={() => enter(null)} />
-  return index === null ? (
-    <MapView {...{ progress, enter, labels, toggle, persist, saved }} />
+  if (index === 'presentation') return <PrepSetup onBack={() => enter('world')} />
+  return index === null || index === 'world' ? (
+    <MapView showWorld={index === 'world'} {...{ progress, enter, labels, toggle, persist, saved }} />
   ) : (
     <Practice {...{ progress, index, save, saved }} onMap={() => enter(null)} />
   )
