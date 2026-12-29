@@ -23,8 +23,9 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { stages, locked, readProgress, credit, level, storageKey } from './stages'
-import Practice from './Practice'
+import Practice, { Choices, Goals } from './Practice'
 import './style.css'
+import './practice-v4.css'
 
 const worlds = [
   {
@@ -165,7 +166,7 @@ function Stars({ n }) {
     </span>
   )
 }
-function Brief({ stage: s, index, stars, start }) {
+function Brief({ stage: s, index, stars, start, mode }) {
   const Icon = [Coffee, Info, BookOpen][index]
   return (
     <div className="brief">
@@ -210,13 +211,19 @@ function Brief({ stage: s, index, stars, start }) {
           รางวัล: 50 EXP (พูดเองไม่ดูสคริปต์รับ +50% = 75 EXP)
         </p>
       </div>
+      <div className="briefGoals">
+        <small>ขั้นที่ 1/6 • เลือกภารกิจ</small>
+        <h2>{s.topic}</h2>
+        <Goals s={s} />
+      </div>
+      <Choices s={s} mode={mode} compact />
       <button className="primary" onClick={start}>
         เข้าสู่เนื้อเรื่องด่าน <ArrowRight />
       </button>
     </div>
   )
 }
-function MapView({ progress: p, enter, labels, toggle }) {
+function MapView({ progress: p, enter, labels, toggle, modeFor }) {
   const modal = useRef(null)
   const [selected, select] = useState(null)
   const open = (id) => select(id)
@@ -266,12 +273,12 @@ function MapView({ progress: p, enter, labels, toggle }) {
           <div>
             <div className="row">
               <b>Arm0217</b>
-              <span className="pill gold">Lv.{level(p.total)}</span>
+              <span className="pill gold">Lv.{level(p.total_exp)}</span>
               <span className="pill peach">🔥 3</span>
             </div>
-            <progress value={p.total % 300} max="300" />
+            <progress value={p.total_exp % 300} max="300" />
             <div>
-              {p.total % 300}/300 EXP • Available {p.total}
+              {p.total_exp % 300}/300 EXP • Available {p.available_exp}
             </div>
           </div>
         </div>
@@ -315,6 +322,7 @@ function MapView({ progress: p, enter, labels, toggle }) {
             {s ? (
               <Brief
                 stage={s}
+                mode={modeFor(selected)}
                 index={selected}
                 stars={p.stars[selected]}
                 start={() => {
@@ -329,12 +337,12 @@ function MapView({ progress: p, enter, labels, toggle }) {
                   <p>
                     🔒 ใช้ {lock[1]} EXP เพื่อปลดล็อก
                     <br />
-                    คุณมี {p.total} EXP • ยังไม่เปิดในเดโมนี้
+                    คุณมี {p.available_exp} EXP • ยังไม่เปิดในเดโมนี้
                   </p>
                 ) : selected === 'สถิติ' ? (
                   <>
                     <p>
-                      Lv.{level(p.total)} · {p.total % 300}/300 EXP · ฝึกต่อเนื่อง 3 วัน
+                      Lv.{level(p.total_exp)} · {p.total_exp % 300}/300 EXP · ฝึกต่อเนื่อง 3 วัน
                     </p>
                     {stages.map((stage, i) => (
                       <p key={stage.id}>
@@ -384,7 +392,19 @@ function App() {
     [labels, toggle] = useState(true)
   const [progress, setProgress] = useState(readProgress)
   const [saved, setSaved] = useState(true)
+  // One usage flag per mission, carried from the map through the end of that attempt.
+  const [modes, setModes] = useState({})
+  function modeFor(i) {
+    const mode = modes[i] ?? { seen: false, guided: false }
+    const update = (next) => setModes((old) => ({ ...old, [i]: next }))
+    return {
+      ...mode,
+      choose: (guided) => update({ seen: mode.seen || guided, guided }),
+      reset: () => update({ seen: false, guided: false }),
+    }
+  }
   const save = (reward, id) => {
+    modeFor(index).reset()
     const next = credit(progress, index, reward, id)
     setProgress(next)
     try {
@@ -395,9 +415,13 @@ function App() {
     }
   }
   return index === null ? (
-    <MapView {...{ progress, enter, labels, toggle }} />
+    <MapView {...{ progress, enter, labels, toggle, modeFor }} />
   ) : (
-    <Practice {...{ progress, index, save, saved }} onMap={() => enter(null)} />
+    <Practice
+      mode={modeFor(index)}
+      {...{ progress, index, save, saved }}
+      onMap={() => enter(null)}
+    />
   )
 }
 createRoot(document.getElementById('root')).render(<App />)

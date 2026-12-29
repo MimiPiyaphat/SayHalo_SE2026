@@ -3,7 +3,7 @@ export const stages = [
     id: 'cafe',
     title: 'ร้านกาแฟ',
     en: 'Cafe',
-    role: 'บาริสต้า',
+    role: 'บาริสต้า (Barista)',
     level: 'ง่าย',
     seconds: 45,
     person: 'Alex',
@@ -17,13 +17,18 @@ export const stages = [
       'อธิบายเมนูแนะนำด้วยคำอังกฤษง่าย ๆ โดยไม่หลุดคำไทย',
       'แจ้งราคาและปิดการขายอย่างสุภาพ',
     ],
+    topic: 'แนะนำเครื่องดื่มให้ลูกค้า',
     script: [
-      'Welcome! Would you like your drink iced or hot?',
-      'I recommend our iced green tea latte. It’s creamy and not too sweet.',
-      'It’s 55 baht. Thank you!',
+      'Welcome to our campus cafe! Would you like something hot or iced today? Do you prefer a sweet drink or something a little lighter?',
+      'I recommend our iced green tea latte. We mix fresh milk with green tea and ice. It tastes creamy and it is not too sweet.',
+      'A regular cup costs fifty five baht. Would you like to try one? Thank you for visiting us today!',
     ],
+    sample:
+      'Hello and welcome to our campus cafe. Would you like something hot or cold? Um, do you usually prefer sweet drinks or something a little lighter? I recommend our iced green tea latte. It has fresh milk and green tea, so it tastes creamy. We can make it with less sugar if you like. A regular cup costs fifty five baht. Would you like to try one today? We can also make it with oat milk. You know, it goes really well with our cookies. Thank you for coming in and enjoy your drink!',
+    gaps: [[10, 12.6]],
+    hint: 'Would you like it hot or iced?',
+    revision: '“This one is good.” → “I recommend the green tea latte because it is creamy.”',
     success: 'ยอดเยี่ยม! Alex เข้าใจเมนูชัดเจนและสั่งเครื่องดื่มเรียบร้อย',
-    example: [134, 2, 1],
   },
   {
     id: 'info',
@@ -43,13 +48,21 @@ export const stages = [
       'บอกให้เดินตรงไปแล้วเลี้ยวซ้ายที่น้ำพุ',
       'บอกจุดสังเกตและถามว่าเข้าใจเส้นทางไหม',
     ],
+    topic: 'บอกทางไปห้องสมุด',
     script: [
-      'Hi! You’re looking for the library, right?',
-      'Walk straight along this path and turn left at the fountain.',
-      'Look for the clock tower on your right. That’s the library. Does that make sense?',
+      'Hi there! Welcome to our campus. Are you looking for the library where the workshop is taking place today? I can show you the way.',
+      'Go straight along this path until you reach the fountain. Turn left there and walk past the small garden.',
+      'The library is on your right, under the clock tower. Can you see it from here? Does that make sense?',
     ],
+    sample:
+      'Hi there, welcome to our campus! You are looking for the library for the workshop today, right? I can help you find it. First, go straight down this path past the cafe. When you reach the fountain, turn left. Um, keep walking past the little garden and look to your right. The building with the big clock tower is the library. You can enter through the glass doors. The walk takes about five minutes from here. Can you see the tower? Does that make sense? Have a great time at the workshop!',
+    gaps: [
+      [8, 10.2],
+      [27, 29.5],
+    ],
+    hint: 'Turn left at the fountain.',
+    revision: '“Turn over there.” → “Turn left at the fountain and look for the clock tower.”',
     success: 'บอกทางได้ชัดเจน! Mia เห็นหอนาฬิกาและไปถึงห้องสมุดทันเวลา',
-    example: [121, 1, 2],
   },
   {
     id: 'class',
@@ -69,13 +82,22 @@ export const stages = [
       'ให้เหตุผลพร้อมยกตัวอย่างจากประสบการณ์',
       'สรุปความคิดและชวนเพื่อนแลกเปลี่ยน',
     ],
+    topic: 'แลกเปลี่ยนความคิดเห็นเรื่องการเรียนกลุ่ม',
     script: [
-      'I think studying in small groups helps us learn.',
-      'We can explain difficult ideas to each other. Last week, my friend showed me how to solve a math problem, and I helped her with English.',
-      'That’s why I prefer group study. How about you?',
+      'I prefer studying in small groups, especially when we are preparing for a difficult exam. Listening to different ideas helps me see what I might have missed.',
+      'For example, last week I struggled with a math problem. A friend drew a diagram and explained it step by step. Later, I helped her practise an English presentation. Teaching each other made the lesson easier to remember.',
+      'That is why I think group study works well for us. What do you think? Would you rather study alone or with friends?',
     ],
+    sample:
+      'In my opinion, studying in small groups is a good way to prepare for a difficult exam. We learn from each other because each person has a different way of explaining things. Um, last week I was stuck on a math problem. For example, my friend drew a simple diagram and I finally understood the question. Then I helped her practise an English presentation. Uh, teaching each other made the lesson easier to remember. I still study alone when I need to read quietly. That is why I prefer group study for difficult topics. What do you think? Do you learn more on your own or with friends?',
+    gaps: [
+      [14, 16.6],
+      [30, 33],
+    ],
+    hint: 'I prefer group study because we can help each other.',
+    revision:
+      '“Groups are better.” → “I prefer small groups because we can explain difficult ideas to each other.”',
     success: 'อธิบายได้เห็นภาพ! Dr. Lee และเพื่อน ๆ พร้อมแลกเปลี่ยนความคิดเห็น',
-    example: [115, 3, 2],
   },
 ]
 export const locked = [
@@ -84,31 +106,33 @@ export const locked = [
   ['หอประชุม Pitch', 500],
 ]
 export const storageKey = 'sayhalo.practice.v1'
-export const initial = { total: 150, stars: [3, 2, 0], last: null }
+// Migrate existing map saves in place. Only aggregate progress is persisted.
+export const initial = { total_exp: 150, available_exp: 150, stars: [3, 2, 0], last: null }
 export function readProgress() {
   try {
     const v = JSON.parse(localStorage.getItem(storageKey))
+    const total = v?.total_exp ?? v?.total
+    const available = v?.available_exp ?? total
     if (
-      Number.isSafeInteger(v?.total) &&
-      v.total >= 0 &&
+      Number.isSafeInteger(total) &&
+      total >= 0 &&
+      Number.isSafeInteger(available) &&
+      available >= 0 &&
+      available <= total &&
       Array.isArray(v.stars) &&
       v.stars.length === 3 &&
       v.stars.every((n) => Number.isInteger(n) && n >= 0 && n <= 3)
-    )
-      return v
+    ) {
+      return { total_exp: total, available_exp: available, stars: v.stars, last: v.last ?? null }
+    }
   } catch {}
   return initial
 }
-export function award(checked, seen, eligible) {
-  const stars = eligible ? checked.filter(Boolean).length : 0
-  const base = Math.round((50 * stars) / 3)
-  const xp = seen ? base : 25 * stars
-  return { stars, base, xp, bonus: xp - base }
-}
 export function credit(previous, index, reward, id) {
-  if (previous.last === id) return previous
+  if (previous.last === id || !reward.xp) return previous
   return {
-    total: previous.total + reward.xp,
+    total_exp: previous.total_exp + reward.xp,
+    available_exp: previous.available_exp + reward.xp,
     stars: previous.stars.map((n, i) => (i === index ? Math.max(n, reward.stars) : n)),
     last: id,
   }

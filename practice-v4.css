@@ -1,0 +1,165 @@
+.brief:has(.briefGoals) {
+  gap: 10px;
+}
+.briefGoals h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.briefGoals small,
+.devices small,
+.goal + small,
+.timer small,
+.review small,
+.review label {
+  display: block;
+  margin-top: 7px;
+}
+.brief .compact {
+  border-top: 1px solid var(--line);
+  padding: 0;
+}
+.compact .toggle {
+  padding: 8px 0 2px;
+}
+.compact .script p {
+  display: block;
+  font-size: 12px;
+}
+.brief .compact + .primary {
+  position: sticky;
+  bottom: 10px;
+}
+.outline {
+  color: var(--green);
+  margin-top: 8px;
+}
+.outline summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.outline p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.devices .consent {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 8px;
+}
+.consent input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green);
+  flex: none;
+}
+.practice .primary:disabled {
+  color: white;
+  background: #657268;
+  box-shadow: none;
+}
+.timer button.pill {
+  box-shadow: none;
+  cursor: pointer;
+}
+.timer .meter,
+.recap .hit {
+  color: var(--green);
+  font-weight: 650;
+}
+.deadline,
+.timer [role='alert'] {
+  color: #a04213;
+  font-weight: 700;
+}
+.review label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-block: 12px 6px;
+}
+.review textarea {
+  display: block;
+  width: 100%;
+  font:
+    400 16px/1.55 Inter,
+    Thai,
+    sans-serif;
+  color: inherit;
+  border: 1px solid #b5d1b6;
+  background: #fcfff9;
+  border-radius: 12px;
+  resize: vertical;
+  padding: 12px;
+  outline-color: var(--green);
+  scroll-margin-bottom: 175px;
+}
+.review p,
+.review .link,
+.stepReview .skip,
+.secondary {
+  margin-top: 12px;
+}
+.actions .secondary button {
+  font-size: 13px;
+  min-height: 38px;
+}
+.recap h2:not(:first-child),
+.recap details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.recap p {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 760px) {
+  .timer {
+    padding: 12px;
+  }
+  .wave {
+    height: 48px;
+  }
+}
+
+.ratio {
+  display: grid;
+  grid-template-columns: 15fr 70fr 15fr;
+  text-align: center;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--mint);
+  font-size: 11px;
+  line-height: 22px;
+}
+.ratio span:nth-child(2) {
+  color: white;
+  background: var(--green);
+}
+.outline input {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 8px;
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+}
+.outline form,
+.outline .wrap,
+.checklist .wrap {
+  margin-block: 8px;
+}
+.outline button {
+  padding: 6px 12px;
+}
+.outline .pill,
+.checklist .pill {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.micCheck {
+  text-align: center;
+  margin-top: 10px;
+}
