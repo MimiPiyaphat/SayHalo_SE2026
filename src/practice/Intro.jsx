@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { ArrowRight, BookOpen, Flag, MessageSquare, Mic, Video, VideoOff } from 'lucide-react'
 import { Heading, Scene, Script, Preview, Goals, Switch } from './PracticeParts.jsx'
 
-import { PracticeOptions, MicCheck } from './PracticeOptions.jsx'
+import { PracticeOptions } from './PracticeOptions.jsx'
 export default function Intro({
   s,
   index,
@@ -20,17 +20,8 @@ export default function Intro({
     [seen, setSeen] = useState(usedScript),
     [mic, setMic] = useState(false)
   const [keywords, setKeywords] = useState([])
-  const [consent, setConsent] = useState(false)
   const starter = s.reviewSpeech
-  const mode = {
-    keywords,
-    setKeywords,
-    mic,
-    setMic: (next) => {
-      setConsent(false)
-      setMic(next)
-    },
-  }
+  const mode = { keywords, setKeywords, mic, setMic }
   return (
     <>
       <Heading title={'ด่านที่ ' + (index + 1) + ': ' + s.title} step={1} back={back} />
@@ -88,30 +79,7 @@ export default function Intro({
             {video ? <Video /> : <VideoOff />}เปิดกล้องฝึกท่าทาง
           </Switch>
           {video && <Preview stream={video} />}
-          {starter ? (
-            mic && (
-              <>
-                <Switch active={mic} onClick={() => !waiting && mode.setMic(false)}>
-                  <Mic />
-                  อัดเสียงจริง
-                </Switch>
-                <small>
-                  ฟังแล้วกรอกบทพูดเอง • ไม่มีการอัปโหลด • โปรดหลีกเลี่ยงการใส่ชื่อหรือข้อมูลระบุตัวตนของบุคคลอื่น
-                </small>
-                <small>กล้องใช้ดูท่าทางเท่านั้น • การวิเคราะห์ AI เป็นแบบจำลอง</small>
-                <label className="consent">
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    disabled={waiting}
-                    onChange={(e) => setConsent(e.target.checked)}
-                  />
-                  ยินยอมให้อัดเสียงชั่วคราวในเครื่องจนออกจากผลรอบนี้
-                </label>
-                {consent && !waiting && <MicCheck />}
-              </>
-            )
-          ) : (
+          {!starter && (
             <>
               <Switch active={mic} onClick={() => setMic(!mic)}>
                 <Mic />
@@ -131,11 +99,7 @@ export default function Intro({
         {waiting ? (
           <button onClick={cancel}>กำลังรอสิทธิ์อุปกรณ์ • ยกเลิก</button>
         ) : (
-          <button
-            className="primary"
-            disabled={!!starter && mic && !consent}
-            onClick={() => begin({ guided, seen, mic, keywords })}
-          >
+          <button className="primary" onClick={() => begin({ guided, seen, mic, keywords })}>
             เริ่มภารกิจฝึกพูด <ArrowRight />
           </button>
         )}

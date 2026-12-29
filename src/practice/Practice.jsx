@@ -9,6 +9,7 @@ import Summary from './Summary.jsx'
 import { assess, demoAt } from './assessment.js'
 import PracticeReport from './PracticeReport.jsx'
 import Review from './Review.jsx'
+import RecordingReady from './RecordingReady.jsx'
 import { useScriptFlag } from './useScriptFlag.js'
 export default function Practice({ index, onMap, save, progress, saved }) {
   const s = stages[index]
@@ -22,8 +23,9 @@ export default function Practice({ index, onMap, save, progress, saved }) {
   const [error, fail] = useState(''),
     [waiting, wait] = useState(false)
   const resources = useRef({ token: 0 }).current
+  const [ready, setReady] = useState(null)
   const [attempt, setAttempt] = useState(null)
-  const step = result ? 3 : attempt ? 'Review' : round ? 2 : 1
+  const step = result ? 3 : attempt ? 'Review' : round || ready ? 2 : 1
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
@@ -44,6 +46,7 @@ export default function Practice({ index, onMap, save, progress, saved }) {
       setVideo(null)
       setAudio(null)
       setAttempt(null)
+      setReady(null)
       setRound(null)
       setResult(null)
       wait(false)
@@ -92,6 +95,14 @@ export default function Practice({ index, onMap, save, progress, saved }) {
       if (t === resources.token) wait(false)
     }
   }
+  function enterSpeaking(options) {
+    if (starter) {
+      fail('')
+      setReady(options)
+    } else {
+      begin(options)
+    }
+  }
   async function begin(options) {
     const id = crypto.randomUUID?.() ?? String(Date.now())
     const t = ++resources.token
@@ -121,40 +132,54 @@ export default function Practice({ index, onMap, save, progress, saved }) {
         if (t === resources.token) wait(false)
       }
     }
+    setReady(null)
     setRound({ ...options, id, device: resources.device })
   }
-  function finish(data) {
+  async function finish(data) {
     const t = ++resources.token
     const recording = round.device?.stop()
     resources.device = null
     stopTracks(resources.video)
     resources.video = null
     setVideo(null)
-    recording?.then((blob) => {
-      if (blob && resources.token === t) {
+    const keepAudio = (blob) => {
+      if (blob?.size && resources.token === t) {
         resources.url = URL.createObjectURL(blob)
         setAudio(resources.url)
       }
-    })
+    }
     wait(false)
     fail('')
     if (!starter) {
+      recording?.then(keepAudio)
       const reward = award(data.checked, round.seen, data.eligible)
       save(reward, round.id)
       setResult({ ...data, ...reward, mic: round.mic, seen: round.seen })
       return
     }
+    setAttempt({ pending: true })
+    let blob
+    try {
+      blob = await recording
+    } catch {
+      blob = null
+    }
+    if (resources.token !== t) return
+    keepAudio(blob)
+    const recordingFailed = round.mic && !blob?.size
     setAttempt({
       ...data,
-      ...(!round.mic && demoAt(s, data.elapsed)),
+      ...demoAt(s, data.elapsed),
+      recordingFailed,
       mic: round.mic,
       seen: round.seen,
     })
   }
-  function submit(raw, corrected) {
+  function submit() {
+    if (attempt.pending || attempt.recordingFailed || attempt.interrupted) return
     if (resources.submitted === round.id) return
     resources.submitted = round.id
-    const reward = assess(s, { ...attempt, raw, corrected })
+    const reward = assess(s, attempt)
     clearScript()
     if (reward.xp) save(reward, round.id)
     setResult({ ...reward, mic: round.mic })
@@ -167,6 +192,7 @@ export default function Practice({ index, onMap, save, progress, saved }) {
     }
     wait(false)
     setAttempt(null)
+    setReady(null)
     release()
     setVideo(null)
     setAudio(null)
@@ -182,6 +208,12 @@ export default function Practice({ index, onMap, save, progress, saved }) {
         <Review {...{ s, attempt, audio, submit, restart }} onMap={() => restart(true)} />
       ) : round ? (
         <Speaking {...{ s, round, video, finish, restart, toggleVideo, waiting, error, cancel }} />
+      ) : ready ? (
+        <RecordingReady
+          {...{ s, ready, video, waiting, error, cancel }}
+          start={begin}
+          back={() => restart()}
+        />
       ) : (
         <Intro
           {...{
@@ -189,7 +221,7 @@ export default function Practice({ index, onMap, save, progress, saved }) {
             index,
             usedScript,
             markScript,
-            begin,
+            begin: enterSpeaking,
             video,
             toggleVideo,
             waiting,

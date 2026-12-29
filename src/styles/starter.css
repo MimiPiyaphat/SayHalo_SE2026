@@ -73,22 +73,6 @@
   font-weight: 700;
   margin-block: 12px 6px;
 }
-.starter .review textarea {
-  display: block;
-  width: 100%;
-  font:
-    400 16px/1.55 Inter,
-    Thai,
-    sans-serif;
-  color: inherit;
-  border: 1px solid #b5d1b6;
-  background: #fcfff9;
-  border-radius: 12px;
-  resize: vertical;
-  padding: 12px;
-  outline-color: var(--green);
-  scroll-margin-bottom: 175px;
-}
 .starter .review p,
 .starter .review .link,
 .starter.stepReview .skip,

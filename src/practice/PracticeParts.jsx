@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react'
 import { ArrowLeft, Leaf, UserRound } from 'lucide-react'
 
-export function Heading({ title, step, back, paused, demo, complete }) {
+export function Heading({ title, step, back, paused, demo, complete, stepLabel }) {
   return (
     <div className="heading">
       {step === 2 && !title ? (
@@ -32,7 +32,7 @@ export function Heading({ title, step, back, paused, demo, complete }) {
                 ? ': สำเร็จ!'
                 : ': จบการฝึก'
               : title
-                ? ': ตรวจบทพูด'
+                ? stepLabel || ': ตรวจบทพูด'
                 : ''}
         </span>
         <span className="dots">

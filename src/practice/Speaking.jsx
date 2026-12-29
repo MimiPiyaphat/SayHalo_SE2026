@@ -150,7 +150,9 @@ export default function Speaking({
               <>
                 {error && <small role="alert">{error}</small>}
                 <small className="meter">
-                  {mic ? 'กรอกบทพูดหลังจบ' : 'เดโม • ' + words(demoAt(s, elapsed).raw).length + ' คำ'}{' '}
+                  {mic
+                    ? 'ถอดเสียงจำลองหลังจบ'
+                    : 'เดโม • ' + words(demoAt(s, elapsed).raw).length + ' คำ'}{' '}
                   • ขั้นต่ำ {MIN_WORDS} คำ
                 </small>
                 <small className={s.seconds - elapsed <= 10 ? 'deadline' : ''}>
@@ -160,35 +162,35 @@ export default function Speaking({
               </>
             )}
           </div>
-          <div className="panel checklist">
-            {round.keywords?.length > 0 && (
-              <div className="row wrap">
-                {round.keywords.map((k) => (
-                  <span className="pill green" key={k}>
-                    {k}
-                  </span>
-                ))}
-              </div>
-            )}
-            <h2>
-              <ListChecks />
-              เช็กประเด็นระหว่างพูด
-            </h2>
-            <small>
-              {starter ? 'ติ๊กไว้ช่วยจำได้ • ระบบจำลองตรวจจากบทพูดหลังจบ' : 'แตะข้อที่พูดแล้วเพื่อรับดาวและ EXP'}
-            </small>
-            {s.goals.map((g, i) => (
-              <button
-                key={g}
-                aria-pressed={checked[i]}
-                className={checked.indexOf(false) === i ? 'nextGoal' : ''}
-                onClick={() => check((old) => old.map((x, j) => (j === i ? !x : x)))}
-              >
-                {checked[i] ? <CircleCheck /> : <Circle />}
-                {i + 1}. {g}
-              </button>
-            ))}
-          </div>
+          {starter && round.keywords?.length > 0 && (
+            <div className="panel row wrap">
+              {round.keywords.map((k) => (
+                <span className="pill green" key={k}>
+                  {k}
+                </span>
+              ))}
+            </div>
+          )}
+          {!starter && (
+            <div className="panel checklist">
+              <h2>
+                <ListChecks />
+                เช็กประเด็นระหว่างพูด
+              </h2>
+              <small>แตะข้อที่พูดแล้วเพื่อรับดาวและ EXP</small>
+              {s.goals.map((g, i) => (
+                <button
+                  key={g}
+                  aria-pressed={checked[i]}
+                  className={checked.indexOf(false) === i ? 'nextGoal' : ''}
+                  onClick={() => check((old) => old.map((x, j) => (j === i ? !x : x)))}
+                >
+                  {checked[i] ? <CircleCheck /> : <Circle />}
+                  {i + 1}. {g}
+                </button>
+              ))}
+            </div>
+          )}
           {guided && (
             <div className="panel">
               <h2>

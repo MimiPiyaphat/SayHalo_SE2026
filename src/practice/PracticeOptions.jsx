@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { ChevronDown, Mic, Flag } from 'lucide-react'
 import { Switch } from './PracticeParts.jsx'
-import { stopTracks } from '../shared/audio.js'
 import { MIN_WORDS } from './assessment.js'
 export function PracticeOptions({ s, mode, waiting }) {
   const { keywords, setKeywords, mic, setMic } = mode
@@ -29,7 +28,11 @@ export function PracticeOptions({ s, mode, waiting }) {
         <Mic />
         อัดเสียงจริง
       </Switch>
-      <small>{mic ? 'ฟังแล้วกรอกบทพูดเองหลังอัด' : 'เดโม • จำลองคลื่นเสียงและข้อความโดยไม่ใช้ไมค์'}</small>
+      <small>
+        {mic
+          ? 'ขอสิทธิ์ไมค์เมื่อกดเริ่ม • แสดงผลถอดเสียงจำลองหลังอัด'
+          : 'เดโม • จำลองคลื่นเสียงและข้อความโดยไม่ใช้ไมค์'}
+      </small>
       <p>พูดภาษาอังกฤษอย่างน้อย {MIN_WORDS} คำ</p>
       <div className="ratio">
         <span>15%</span>
@@ -67,29 +70,5 @@ export function PracticeOptions({ s, mode, waiting }) {
         ))}
       </div>
     </details>
-  )
-}
-export function MicCheck() {
-  const [status, setStatus] = useState('')
-  const [pending, setPending] = useState(false)
-  async function testMic() {
-    setPending(true)
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      stopTracks(stream)
-      setStatus('ไมค์พร้อมใช้งาน')
-    } catch {
-      setStatus('เปิดไมค์ไม่ได้ • กดไอคอนข้างที่อยู่เว็บ แล้วอนุญาตไมโครโฟน')
-    } finally {
-      setPending(false)
-    }
-  }
-  return (
-    <div className="micCheck">
-      <button className="link" disabled={pending} onClick={testMic}>
-        {pending ? 'กำลังรอสิทธิ์…' : 'ตรวจสิทธิ์ไมค์ก่อนเริ่ม'}
-      </button>
-      <small role="status">{status}</small>
-    </div>
   )
 }
