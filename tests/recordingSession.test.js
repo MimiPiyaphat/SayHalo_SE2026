@@ -47,3 +47,16 @@ test('cue timing scales with presentation target', () => {
       [0, 1, 2, 2],
     )
 })
+
+test('default presentation session simulates levels without capturing audio', async () => {
+  let now = 0
+  const session = await startSession(undefined, undefined, () => now)
+  assert.equal(session.ended, false)
+  assert.ok(Number.isFinite(session.read()))
+  now = 6000
+  const result = await session.finish()
+  assert.deepEqual(result, { audio: null, mock: true, durationSeconds: 6 })
+  assert.equal(recordingError(result), undefined)
+  assert.ok(recordingError({ ...result, durationSeconds: 4 }))
+  assert.equal(session.ended, true)
+})

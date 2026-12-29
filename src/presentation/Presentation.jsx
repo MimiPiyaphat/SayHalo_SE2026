@@ -1,13 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { ArrowRight, Mic, NotebookText, VideoOff } from 'lucide-react'
+import { ArrowRight, Mic, NotebookText, Video, VideoOff } from 'lucide-react'
 import { clock } from '../shared/clock.js'
 import { cueIndex, startSession, recordingError } from './recordingSession.js'
 import { sample, previewSession } from './demo.js'
+import { usePermissions, CameraPreview } from '../shared/Permissions.jsx'
 import Checkpoint from './Checkpoint.jsx'
 
 const sections = ['Intro (เกริ่นนำ)', 'Body (เนื้อหาหลัก)', 'Conclusion (สรุป)']
 
 export default function Presentation({ setup = sample, onExit, onComplete }) {
+  const { allowed, request } = usePermissions()
+  const camera = setup.camera && allowed.camera
   const [phase, setPhase] = useState('ready')
   const [error, setError] = useState('')
   const [seconds, setSeconds] = useState(0)
@@ -42,7 +45,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
     setError('')
     setPhase('waiting')
     try {
-      const session = preview ? previewSession() : await startSession()
+      const session = preview ? previewSession(targetSeconds) : await startSession()
       if (current.current !== attempt) return session.finish()
       attempt.session = session
       setWave(Array(35).fill(0))
@@ -52,7 +55,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
       if (current.current !== attempt) return
       reset()
       setError(
-        'เปิดไมค์ไม่ได้ กรุณาตรวจสอบอุปกรณ์และอนุญาตไมโครโฟนในการตั้งค่าเว็บไซต์ แล้วลองใหม่',
+        'เริ่มการจำลองไม่ได้ กรุณาลองใหม่',
       )
     }
   }
@@ -65,7 +68,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
       if (attempt !== current.current || attempt.finishing) return
       if (session.ended) {
         reset()
-        setError('การบันทึกหยุดลง กรุณาตรวจสอบไมโครโฟนแล้วเริ่มใหม่')
+        setError('การจำลองหยุดลง กรุณาเริ่มใหม่')
         return
       }
       setSeconds(session.elapsed())
@@ -94,8 +97,8 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
   return (
     <main className="presentation">
       <header className="row spread">
-        <b>โหมดพรีเซนต์จริง • บันทึกต่อเนื่อง</b>
-        {phase === 'active' && <b className="recLight">{preview ? 'DEMO' : '● REC'}</b>}
+        <b>โหมดพรีเซนต์ • ข้อมูลจำลอง</b>
+        {phase === 'active' && <b className="recLight">DEMO</b>}
         <small>ขั้นที่ {result ? 4 : 3}/5</small>
       </header>
       <h1 lang="en">{topic}</h1>
@@ -104,25 +107,27 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
       ) : phase === 'ready' || phase === 'waiting' ? (
         <div className="panel recSetup">
           <Mic />
-          <h1>ซ้อมพรีเซนต์แบบเสียงล้วน</h1>
-          <p>เวลาเป้าหมาย {clock(targetSeconds)} • บันทึกต่อเนื่องโดยไม่มีปุ่มพัก</p>
+          <h1>ซ้อมพรีเซนต์แบบจำลอง</h1>
+          {camera && <CameraPreview />}
+          <p>เวลาเป้าหมาย {clock(targetSeconds)} • ซ้อมต่อเนื่องโดยไม่มีปุ่มพัก</p>
           <small>โปรดหลีกเลี่ยงการใส่ชื่อหรือข้อมูลระบุตัวตนของบุคคลอื่น</small>
           {error && <p role="alert">{error}</p>}
           {phase === 'waiting' ? (
-            <button onClick={reset}>ยกเลิกการขอสิทธิ์ไมค์</button>
+            <button onClick={reset}>ยกเลิก</button>
           ) : (
             <>
-              <button className="accentAction" onClick={() => begin(false)}>
+              <button className="accentAction" onClick={() => request('mic', () => begin(false))}>
                 <Mic />
-                {error ? 'เริ่มใหม่' : 'เริ่มอัดเสียง'}
+                {error ? 'เริ่มใหม่' : 'เริ่มด้วยไมค์จำลอง'}
               </button>
               <button onClick={() => begin(true)}>ดูตัวอย่างโดยไม่เปิดไมค์</button>
             </>
           )}
-          <button onClick={onExit}>กลับแผนที่</button>
+          <button onClick={onExit}>กลับไปตั้งค่า</button>
         </div>
       ) : (
         <>
+          {camera && <CameraPreview />}
           <section className="panel recMeter">
             <strong>{clock(seconds)}</strong> / {clock(targetSeconds)}
             <progress
@@ -138,11 +143,11 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
             </div>
             <div className="row wrap">
               <span className="pill">
-                <VideoOff /> กล้องปิด
+                {camera ? <><Video /> กล้องจำลอง</> : <><VideoOff /> กล้องปิด</>}
               </span>
               <span className="pill green">
                 <Mic />
-                {preview ? 'ตัวอย่าง • ไม่ได้อัดเสียง' : 'ไมค์กำลังบันทึก'}
+                {preview ? 'ตัวอย่าง • ไม่ได้อัดเสียง' : 'ไมค์จำลอง'}
               </span>
             </div>
           </section>
@@ -158,7 +163,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
             </ul>
           </section>
           <button className="accentAction" disabled={phase === 'saving'} onClick={finish}>
-            {preview ? 'จบตัวอย่าง' : phase === 'saving' ? 'กำลังบันทึก…' : 'จบการนำเสนอและตรวจผล'}{' '}
+            {preview ? 'จบตัวอย่าง' : phase === 'saving' ? 'กำลังบันทึก…' : 'จบการซ้อม'}{' '}
             <ArrowRight />
           </button>
         </>

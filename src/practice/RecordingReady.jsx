@@ -1,10 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Mic } from 'lucide-react'
 import { clock } from '../shared/clock.js'
 import { Heading, Scene, Preview } from './PracticeParts.jsx'
 
-export default function RecordingReady({ s, ready, video, waiting, error, cancel, start, back }) {
-  const [consent, setConsent] = useState(false)
+export default function RecordingReady({ s, ready, video, start, back }) {
   return (
     <>
       <Heading title="เตรียมพร้อมฝึกพูด" step={2} stepLabel=": เตรียมก่อนเริ่ม" />
@@ -16,37 +15,20 @@ export default function RecordingReady({ s, ready, video, waiting, error, cancel
             <br />“{s.short}”
           </div>
         </div>
-        {video && <Preview stream={video} />}
+        {video && <Preview />}
         <div className="panel timer">
           <div className="digits">
             00:00 <b>/ {clock(s.seconds)}</b>
           </div>
-          {ready.mic ? (
-            <label className="consent">
-              <input
-                type="checkbox"
-                checked={consent}
-                disabled={waiting}
-                onChange={(event) => setConsent(event.target.checked)}
-              />
-              ยินยอมให้ใช้ไมค์และเก็บเสียงชั่วคราวในเครื่องเพื่อฟังย้อนหลัง
-            </label>
-          ) : (
-            <small>โหมดเดโม • จำลองการฝึกโดยไม่เปิดไมค์</small>
-          )}
-          {ready.mic && <small>โปรดหลีกเลี่ยงชื่อหรือข้อมูลส่วนตัวของผู้อื่น</small>}
+          <small>{ready.mic ? 'ไมค์จำลอง • ใช้คลื่นเสียงและบทพูดตัวอย่าง' : 'โหมดเดโม • ฝึกโดยไม่เปิดไมค์'}</small>
+          <small>ไม่มีการบันทึกภาพหรือเสียงจริง</small>
         </div>
       </div>
       <div className="actions">
-        {error && <p role="alert">{error}</p>}
-        {waiting ? (
-          <button onClick={cancel}>กำลังรอสิทธิ์ไมค์ • ยกเลิก</button>
-        ) : (
-          <button className="primary" disabled={ready.mic && !consent} onClick={() => start(ready)}>
-            <Mic />
-            {ready.mic ? 'เริ่มอัดเสียง' : 'เริ่มฝึกพูด (เดโม)'}
-          </button>
-        )}
+        <button className="primary" onClick={() => start(ready)}>
+          <Mic />
+          {ready.mic ? 'เริ่มฝึกด้วยไมค์จำลอง' : 'เริ่มฝึกพูด (เดโม)'}
+        </button>
         <button className="link" onClick={back}>
           กลับไปเตรียมตัว
         </button>

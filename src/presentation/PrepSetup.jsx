@@ -2,6 +2,8 @@ import React, { useState, useLayoutEffect } from 'react'
 import {
   ArrowLeft, ArrowRight, BookOpen, ChevronDown, CircleDot, Shield, SlidersHorizontal, X,
 } from 'lucide-react'
+import { CameraPreview, usePermissions } from '../shared/Permissions.jsx'
+import Presentation from './Presentation.jsx'
 import { sample } from './demo.js'
 import '../styles/prep.css'
 
@@ -77,16 +79,15 @@ function Keywords({ words, change }) {
   )
 }
 
-function SetupForm() {
-  const [setup, setSetup] = useState(initialSetup)
-  const update = patch => setSetup(previous => ({ ...previous, ...patch }))
+function SetupForm({ setup, update, practice }) {
+  const { request } = usePermissions()
   const { type, topic, minutes, camera, keywords, script } = setup
   const [expanded, expand] = useState(true)
   const count = script.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0
   return (
     <form onSubmit={e => e.preventDefault()}>
       <div className="prepBody">
-        <p className="prepNotice"><CircleDot />ซ้อมเสมือนจริง — บันทึกต่อเนื่องไม่มีปุ่มหยุดพัก</p>
+        <p className="prepNotice"><CircleDot />ซ้อมต่อเนื่องด้วยข้อมูลจำลอง • ไม่บันทึกภาพหรือเสียง</p>
         <section>
           <h2><SlidersHorizontal />ข้อมูลหลัก (Core Setup)</h2>
           <label>
@@ -122,12 +123,13 @@ function SetupForm() {
             </div>
           </div>
           <button type="button" className="prepCamera" role="switch" aria-checked={camera}
-            aria-label="เปิดกล้องวิเคราะห์ภาษากาย" onClick={() => update({ camera: !camera })}>
-            <span>เปิดกล้องวิเคราะห์ภาษากาย (Optional)
-              <small>{camera ? 'ฝึกพร้อมกล้อง' : 'ฝึกด้วยเสียงล้วน'}</small>
+            aria-label="เปิดกล้องจำลอง" onClick={() => camera ? update({ camera: false }) : request('camera', () => update({ camera: true }))}>
+            <span>เปิดกล้องจำลอง (Optional)
+              <small>{camera ? 'ดูภาพตัวอย่างโดยไม่ใช้กล้องจริง' : 'ฝึกด้วยเสียงล้วน'}</small>
             </span>
             <i />
           </button>
+          {camera && <CameraPreview />}
         </section>
         <section>
           <h2>
@@ -147,9 +149,9 @@ function SetupForm() {
       </div>
       <footer>
         {count > 2000 && <p role="alert">กรุณาลดสคริปต์ให้เหลือไม่เกิน 2,000 คำ</p>}
-        {/* Enable when S-11 is connected. */}
-        <button type="button" className="prepNext" disabled>
-          ถัดไป: ดูโครงร่างแนะนำ <ArrowRight />
+        {/* Temporary demo entry until the team connects S-11. */}
+        <button type="button" className="prepNext" disabled={!topic.trim() || count > 2000} onClick={practice}>
+          ซ้อมด้วยข้อมูลจำลอง <ArrowRight />
         </button>
       </footer>
     </form>
@@ -157,14 +159,24 @@ function SetupForm() {
 }
 
 export default function PrepSetup({ onBack }) {
+  const { allowed } = usePermissions()
+  const [setup, setSetup] = useState(() => ({ ...initialSetup, camera: allowed.camera }))
+  const [practicing, setPracticing] = useState(false)
+  const update = patch => setSetup(previous => ({ ...previous, ...patch }))
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
-  }, [])
+  }, [practicing])
 
+  if (practicing) {
+    const points = setup.script.split('\n').map(line => line.trim()).filter(Boolean)
+    const cues = [[setup.topic], points.length ? points : [setup.topic], setup.keywords.length ? setup.keywords : [setup.topic]]
+    return <Presentation setup={{ topic: setup.topic, targetSeconds: setup.minutes * 60, cues, camera: setup.camera }}
+      onExit={() => setPracticing(false)} />
+  }
   return (
     <main className="prep">
       <Header back={onBack} />
-      <SetupForm />
+      <SetupForm {...{ setup, update }} practice={() => setPracticing(true)} />
     </main>
   )
 }

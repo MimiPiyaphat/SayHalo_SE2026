@@ -131,10 +131,10 @@ for (const [index, milestones] of [[3, [30, 70, 85]], [4, [30, 60, 100]], [5, [3
       assert.deepEqual(mockGoals(stage, line), stage.goals.map((_, j) => j === i))
     })
     for (const elapsed of [4, 10, ...milestones]) {
-      const attempt = { ...demoAt(stage, elapsed), elapsed }
+      const demoAttempt = { ...demoAt(stage, elapsed), elapsed }
       const stars = milestones.indexOf(elapsed) + 1
       for (const seen of [false, true]) {
-        const result = assess(stage, { ...attempt, seen })
+        const result = assess(stage, { ...demoAttempt, seen })
         const xp = stars === 0 ? 0 : seen ? 50 : 75
         assert.equal(result.stars, stars)
         assert.equal(result.xp, xp)

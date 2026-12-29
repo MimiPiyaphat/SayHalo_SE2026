@@ -75,15 +75,7 @@ export function Script({ s }) {
     </div>
   )
 }
-export function Preview({ stream }) {
-  const ref = useRef()
-  useEffect(() => {
-    ref.current.srcObject = stream
-  }, [stream])
-  return (
-    <video className="preview" muted playsInline autoPlay ref={ref} aria-label="ภาพกล้องตัวอย่าง" />
-  )
-}
+export { CameraPreview as Preview } from '../shared/Permissions.jsx'
 export function Switch({ active, onClick, children }) {
   return (
     <button className="toggle" role="switch" aria-checked={active} onClick={onClick}>

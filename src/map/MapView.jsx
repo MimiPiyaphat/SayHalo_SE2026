@@ -7,9 +7,11 @@ import WorldSheet from './WorldSheet.jsx'
 import CampusBuildings, { buildings } from './CampusBuildings.jsx'
 import { Brief } from './StageBrief.jsx'
 import Stars from './Stars.jsx'
+import { usePermissions } from '../shared/Permissions.jsx'
 import UnlockSheet from './UnlockSheet.jsx'
 
 export default function MapView({ showWorld, progress: p, enter, labels, toggle, persist, saved }) {
+  const { manage } = usePermissions()
   const modal = useRef(null)
   const [selected, select] = useState(showWorld ? worlds[1].title : null)
   const [highlight, setHighlight] = useState(null)
@@ -118,10 +120,13 @@ export default function MapView({ showWorld, progress: p, enter, labels, toggle,
                     ))}
                   </>
                 ) : selected === 'ตั้งค่า' ? (
+                  <>
                   <label>
                     <input type="checkbox" checked={labels} onChange={() => toggle(!labels)} />{' '}
                     แสดงป้ายชื่อตึก
                   </label>
+                  <button onClick={() => { close(); manage() }}>จัดการสิทธิ์ไมค์และกล้อง</button>
+                  </>
                 ) : selected === 'Event x1.2' ? (
                   <p>
                     กิจกรรมยังไม่เปิดในเดโมนี้

@@ -1,9 +1,8 @@
 import React, { useState } from 'react'
-import { ChevronDown, Mic, Flag } from 'lucide-react'
-import { Switch } from './PracticeParts.jsx'
+import { ChevronDown, Flag } from 'lucide-react'
 import { MIN_WORDS } from './assessment.js'
-export function PracticeOptions({ s, mode, waiting }) {
-  const { keywords, setKeywords, mic, setMic } = mode
+export function PracticeOptions({ s, mode }) {
+  const { keywords, setKeywords } = mode
   const [text, setText] = useState('')
   const edge = Math.round(s.seconds * 0.15)
   const labels = ['เปิดเรื่อง', 'เนื้อหา', 'ปิดเรื่อง']
@@ -20,19 +19,10 @@ export function PracticeOptions({ s, mode, waiting }) {
   }
   return (
     <details className="outline">
-      <summary title="ตั้งค่าไมค์ โครงเรื่อง และคำช่วยจำ">
+      <summary title="โครงเรื่อง และคำช่วยจำ">
         <Flag />
         ภารกิจของคุณ • บทบาท {s.role} • {s.seconds} วินาที <ChevronDown />
       </summary>
-      <Switch active={mic} onClick={() => !waiting && setMic(!mic)}>
-        <Mic />
-        อัดเสียงจริง
-      </Switch>
-      <small>
-        {mic
-          ? 'ขอสิทธิ์ไมค์เมื่อกดเริ่ม • แสดงผลถอดเสียงจำลองหลังอัด'
-          : 'เดโม • จำลองคลื่นเสียงและข้อความโดยไม่ใช้ไมค์'}
-      </small>
       <p>พูดภาษาอังกฤษอย่างน้อย {MIN_WORDS} คำ</p>
       <div className="ratio">
         <span>15%</span>

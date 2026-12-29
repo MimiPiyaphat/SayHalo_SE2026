@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { ArrowRight, BookOpen, Flag, MessageSquare, Mic, Video, VideoOff } from 'lucide-react'
 import { Heading, Scene, Script, Preview, Goals, Switch } from './PracticeParts.jsx'
 
+import { usePermissions } from '../shared/Permissions.jsx'
 import { PracticeOptions } from './PracticeOptions.jsx'
 export default function Intro({
   s,
@@ -10,18 +11,16 @@ export default function Intro({
   begin,
   video,
   toggleVideo,
-  waiting,
-  error,
-  cancel,
   usedScript = false,
   markScript,
 }) {
+  const { allowed, request } = usePermissions()
   const [guided, setGuided] = useState(false),
     [seen, setSeen] = useState(usedScript),
-    [mic, setMic] = useState(false)
+    [mic, setMic] = useState(allowed.mic)
   const [keywords, setKeywords] = useState([])
   const starter = s.reviewSpeech
-  const mode = { keywords, setKeywords, mic, setMic }
+  const mode = { keywords, setKeywords }
   return (
     <>
       <Heading title={'ด่านที่ ' + (index + 1) + ': ' + s.title} step={1} back={back} />
@@ -35,7 +34,7 @@ export default function Intro({
         </div>
         <div className="panel">
           {starter ? (
-            <PracticeOptions {...{ s, mode, waiting }} />
+            <PracticeOptions {...{ s, mode }} />
           ) : (
             <h2>
               <Flag />
@@ -48,7 +47,6 @@ export default function Intro({
           <h2>เลือกรูปแบบการฝึกพูด</h2>
           <button
             className="option"
-            disabled={!!starter && waiting}
             aria-pressed={!guided}
             onClick={() => setGuided(false)}
           >
@@ -58,7 +56,6 @@ export default function Intro({
           </button>
           <button
             className="option"
-            disabled={!!starter && waiting}
             aria-pressed={guided}
             aria-expanded={guided}
             onClick={() => {
@@ -75,34 +72,19 @@ export default function Intro({
           {guided && <Script s={s} />}
         </div>
         <div className="panel devices">
-          <Switch active={!!video} onClick={toggleVideo}>
-            {video ? <Video /> : <VideoOff />}เปิดกล้องฝึกท่าทาง
+          <Switch active={mic} onClick={() => mic ? setMic(false) : request('mic', () => setMic(true))}>
+            <Mic /> ใช้ไมโครโฟนจำลอง
           </Switch>
-          {video && <Preview stream={video} />}
-          {!starter && (
-            <>
-              <Switch active={mic} onClick={() => setMic(!mic)}>
-                <Mic />
-                อัดเสียงจริง
-              </Switch>
-              <small>
-                {mic
-                  ? 'เสียงอยู่ในเครื่องจนออกจากหน้าสรุป • กล้องแสดงภาพเท่านั้น'
-                  : 'โหมดเดโม • จำลองการพูดโดยไม่ใช้ไมค์'}
-              </small>
-            </>
-          )}
+          <Switch active={!!video} onClick={toggleVideo}>
+            {video ? <Video /> : <VideoOff />}เปิดกล้องจำลองฝึกท่าทาง
+          </Switch>
+          {video && <Preview />}
         </div>
       </div>
       <div className="actions">
-        {error && <p role="alert">{error}</p>}
-        {waiting ? (
-          <button onClick={cancel}>กำลังรอสิทธิ์อุปกรณ์ • ยกเลิก</button>
-        ) : (
-          <button className="primary" onClick={() => begin({ guided, seen, mic, keywords })}>
-            เริ่มภารกิจฝึกพูด <ArrowRight />
-          </button>
-        )}
+        <button className="primary" onClick={() => begin({ guided, seen, mic, keywords })}>
+          เริ่มภารกิจฝึกพูด <ArrowRight />
+        </button>
       </div>
     </>
   )

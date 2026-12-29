@@ -26,7 +26,7 @@ test('paid missions use speech review and show spendable EXP after unlocking', a
       const render = (component, props) => renderToStaticMarkup(createElement(component, { s, ...props }))
       const paid = unlock({ ...initial, total: s.cost, available: s.cost }, s)
       assert.match(render(Practice, { index, progress: paid }), /คำช่วยจำ/)
-      assert.match(render(RecordingReady, { ready: { mic: true } }), /ยินยอมให้ใช้ไมค์/)
+      assert.match(render(RecordingReady, { ready: { mic: true } }), /เริ่มฝึกด้วยไมค์จำลอง/)
       const speaking = render(Speaking, { round: { keywords: ['checkpoint'] } })
       assert.match(speaking, /checkpoint/)
       assert.doesNotMatch(speaking, /class="panel checklist"/)

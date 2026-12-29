@@ -12,11 +12,11 @@ export const sample = {
   ],
 }
 
-export function previewSession() {
+export function previewSession(targetSeconds = 180) {
   const start = performance.now()
   return {
     preview: true,
-    elapsed: () => 102 + Math.floor((performance.now() - start) / 1000),
+    elapsed: () => Math.floor(targetSeconds * 102 / 180) + Math.floor((performance.now() - start) / 1000),
     read: () => Math.random() / 9,
     finish: () => Promise.resolve(),
   }

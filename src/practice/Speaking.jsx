@@ -14,7 +14,7 @@ import {
 import { Heading, Scene, Script, Preview } from './PracticeParts.jsx'
 import { clock } from '../shared/clock.js'
 
-import { demoAt, words, MIN_WORDS, soundMeter } from './assessment.js'
+import { demoAt, words, MIN_WORDS } from './assessment.js'
 export default function Speaking({
   s,
   round,
@@ -22,13 +22,9 @@ export default function Speaking({
   finish,
   restart,
   toggleVideo,
-  waiting,
-  error,
-  cancel,
 }) {
   const starter = s.reviewSpeech
-  const [warning, warn] = useState(false)
-  const { mic, device, guided } = round
+  const { guided } = round
   const [paused, setPaused] = useState(false),
     [elapsed, time] = useState(0)
   const [checked, check] = useState([false, false, false]),
@@ -36,7 +32,6 @@ export default function Speaking({
   const state = useRef({
     from: performance.now(),
     previous: 0,
-    meter: soundMeter(),
     done: false,
     paused: false,
   })
@@ -48,27 +43,12 @@ export default function Speaking({
   function end() {
     if (timer.done) return
     timer.done = true
-    if (!starter) {
-      finish({
-        checked,
-        eligible: !mic || timer.meter.report().signal,
-        elapsed: Math.min(s.seconds, Math.floor(elapsedMs() / 1000)),
-      })
-      return
-    }
-    finish({
-      ...(mic ? timer.meter.report() : { signal: true, gaps: [] }),
-      interrupted: !!device?.ended,
-      elapsed: Math.min(s.seconds, Math.floor(elapsedMs() / 10) / 100),
-    })
+    finish({ elapsed: Math.min(s.seconds, Math.floor(elapsedMs() / 10) / 100) })
   }
   function pause() {
     if (timer.paused) {
-      device?.resume()
       timer.from = performance.now()
     } else {
-      timer.meter.break()
-      device?.pause()
       timer.previous = elapsedMs()
     }
     timer.paused = !timer.paused
@@ -83,22 +63,14 @@ export default function Speaking({
         return
       }
       time(Math.floor(seconds))
-      if (device?.ended) {
-        if (starter) end()
-        else warn(true)
-        return
-      }
-      const amount = mic
-        ? device.read()
-        : 0.35 + 0.32 * Math.sin(seconds * 9) + 0.23 * Math.sin(seconds * 17)
-      if (mic) timer.meter.sample(amount, seconds)
-      draw((prev) => [...prev.slice(1), mic ? Math.min(1, amount * 11) : Math.abs(amount)])
+      const amount = 0.35 + 0.32 * Math.sin(seconds * 9) + 0.23 * Math.sin(seconds * 17)
+      draw((prev) => [...prev.slice(1), Math.abs(amount)])
     }, 80)
     return () => clearInterval(id)
   }, [checked])
   return (
     <>
-      <Heading step={2} paused={paused} demo={!mic} />
+      <Heading step={2} paused={paused} demo />
       <div className="content playing">
         <div className="panel row partner">
           <Scene s={s} mini />
@@ -107,7 +79,7 @@ export default function Speaking({
             <br />“{s.short}”
           </div>
         </div>
-        {video && <Preview stream={video} />}
+        {video && <Preview />}
         <div className="activeGroup">
           <div className="panel timer">
             <div className="digits">
@@ -124,10 +96,10 @@ export default function Speaking({
                 <button
                   className="pill"
                   aria-pressed={!!video}
-                  onClick={waiting ? cancel : toggleVideo}
+                  onClick={toggleVideo}
                 >
                   {video ? <Video /> : <VideoOff />}
-                  {waiting ? 'ยกเลิกขอกล้อง' : video ? 'ปิดกล้อง' : 'เปิดกล้อง'}
+                  {video ? 'ปิดกล้องจำลอง' : 'เปิดกล้องจำลอง'}
                 </button>
               ) : (
                 <span className="pill">
@@ -137,23 +109,13 @@ export default function Speaking({
               )}
               <span className="pill green">
                 <Mic />
-                {paused
-                  ? 'พักเสียงแล้ว'
-                  : !mic
-                    ? 'เสียงจำลอง'
-                    : warning
-                      ? 'ไมค์หยุดทำงาน'
-                      : 'ไมค์กำลังบันทึก'}
+                {paused ? 'พักเสียงแล้ว' : round.mockMic ? 'ไมค์จำลอง' : 'เสียงจำลอง'}
               </span>
             </div>
             {starter && (
               <>
-                {error && <small role="alert">{error}</small>}
                 <small className="meter">
-                  {mic
-                    ? 'ถอดเสียงจำลองหลังจบ'
-                    : 'เดโม • ' + words(demoAt(s, elapsed).raw).length + ' คำ'}{' '}
-                  • ขั้นต่ำ {MIN_WORDS} คำ
+                  เดโม • {words(demoAt(s, elapsed).raw).length} คำ • ขั้นต่ำ {MIN_WORDS} คำ
                 </small>
                 <small className={s.seconds - elapsed <= 10 ? 'deadline' : ''}>
                   {s.seconds - elapsed <= 10 ? 'เหลือ ' + (s.seconds - elapsed) + ' วินาที • ' : ''}

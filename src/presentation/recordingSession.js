@@ -1,7 +1,18 @@
-import { openMic, stopTracks } from '../shared/audio.js'
+import { stopTracks } from '../shared/audio.js'
+
+// Default sessions produce only levels and elapsed time, never a captured file.
+function mockMic() {
+  let ended = false
+  return {
+    start() {},
+    read: () => Math.random() / 9,
+    get ended() { return ended },
+    async stop() { ended = true; return null },
+  }
+}
 
 // S-12 owns the preview until it passes the stream to this session.
-export async function startSession(camera, acquire = openMic, now = () => performance.now()) {
+export async function startSession(camera, acquire = mockMic, now = () => performance.now()) {
   let mic
   try {
     mic = await acquire()
@@ -24,16 +35,16 @@ export async function startSession(camera, acquire = openMic, now = () => perfor
       if (!result) {
         const durationSeconds = elapsed()
         stopTracks(camera)
-        result = mic.stop().then((audio) => ({ audio, durationSeconds }))
+        result = mic.stop().then((audio) => ({ audio, durationSeconds, ...(acquire === mockMic && { mock: true }) }))
       }
       return result
     },
   }
 }
 
-export function recordingError({ audio, durationSeconds }) {
+export function recordingError({ audio, durationSeconds, mock }) {
   if (durationSeconds < 5) return 'เสียงสั้นเกินกว่าจะวิเคราะห์ได้ (ขั้นต่ำ 5 วินาที)'
-  if (!audio?.size) return 'ไม่ได้รับเสียงจากไมค์ กรุณาตรวจสอบอุปกรณ์แล้วลองใหม่'
+  if (!mock && !audio?.size) return 'ไม่ได้รับเสียงจากไมค์ กรุณาตรวจสอบอุปกรณ์แล้วลองใหม่'
 }
 
 export function cueIndex(seconds, target) {

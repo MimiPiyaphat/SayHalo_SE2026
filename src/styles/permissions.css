@@ -1,0 +1,20 @@
+.permissions { width: min(92vw, 390px); max-height: 92dvh; text-align: left }
+.permissionBody { display: grid; gap: 14px; padding: 24px 20px; font-size: 14px }
+.permissionBody h1 { text-align: left; font-size: 19px; text-wrap: balance }
+.permissionBody p { line-height: 1.65 }
+.permissionBody small { display: block; font-size: 12px; line-height: 1.6 }
+.permissionBody button:disabled { background: #e6e5dc; color: #5f655f; box-shadow: none }
+.permissionList { display: grid; gap: 8px }
+.permissionList label {
+  display: flex; align-items: center; gap: 12px; padding: 14px 12px;
+  border: 1px solid var(--line); background: var(--paper); border-radius: 16px; cursor: pointer;
+}
+.permissionList label:has(:checked) { border-color: var(--green); background: var(--mint) }
+.permissionList svg { color: var(--green); width: 21px; height: 21px }
+.permissionList input { margin-left: auto; width: 20px; height: 20px; accent-color: var(--green); flex: none }
+.mockCamera {
+  display: grid; justify-items: center; gap: 8px; padding: 14px; border-radius: 14px;
+  background: radial-gradient(ellipse at bottom, #447866, #153d35); color: white;
+}
+.mockCamera svg { width: 74px; height: 74px; stroke-width: 1.2 }
+.mockCamera span { font-size: 12px }

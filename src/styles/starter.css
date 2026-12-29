@@ -147,8 +147,7 @@
 .starter.step1 .devices {
   padding-block: 0;
 }
-.starter.step1 .devices:has(.consent),
-.starter.step1 .devices:has(video) {
+.starter.step1 .devices:has(.mockCamera) {
   padding-bottom: 12px;
 }
 .starter.step1 .content {
