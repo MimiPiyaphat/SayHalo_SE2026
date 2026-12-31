@@ -1,0 +1,112 @@
+.practice-dashboard {
+  background: var(--cream);
+  min-height: 100dvh;
+  padding: 0 16px 32px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  color: #192538;
+  --rust: #b84811;
+}
+.practice-dashboard header {
+  margin: 0 -16px;
+  padding: 16px 46px;
+  border-bottom: 1px solid var(--line);
+}
+.practice-dashboard section, .practice-dashboard article, .practice-tabs,
+.practice-dashboard button, .practice-dashboard section > svg {
+  background: #fffdf8;
+  border: 1px solid #f8e9d1;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 1px 3px #8949110c;
+}
+.practice-dashboard button {
+  color: var(--muted);
+  padding: 6px;
+  border-radius: 32px;
+  font-size: 12px;
+  justify-content: center;
+}
+.practice-dashboard header button {
+  position: absolute;
+  left: 16px;
+  width: 36px;
+  height: 36px;
+  top: 14px;
+  box-shadow: var(--rim);
+}
+.practice-dashboard h1 { line-height: 32px; font-size: min(16px, 4.2cqw); }
+.practice-tabs { display: flex; padding: 4px; border-radius: 32px; }
+.practice-tabs button {
+  flex: 1;
+  border: none;
+  height: 32px;
+  font-size: min(12px, 3.3cqw);
+}
+.practice-tabs button[aria-pressed] {
+  background: var(--rust);
+  color: white;
+  box-shadow: 0 2px 6px #b8481140;
+  cursor: default;
+}
+.practice-dashboard button:disabled { cursor: default; }
+.practice-dashboard .practice-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.practice-metrics article {
+  display: flex;
+  align-items: center;
+  gap: 2.5cqw;
+  padding: 10px 3.5cqw;
+  font-size: min(14px, 3.6cqw);
+}
+.practice-metrics article svg {
+  width: 32px; height: 32px; padding: 8px;
+  background: var(--mint);
+  color: var(--green);
+  border-radius: 12px;
+}
+.practice-metrics article:first-child svg { background: #ffefdb; color: var(--rust); }
+.practice-metrics article:nth-child(2) svg { background: #fff2c5; color: #903807; }
+.practice-metrics article:last-child strong, .practice-metrics article:nth-child(3) p { color: var(--green); }
+.practice-dashboard p, .practice-dashboard h2 span, .session-actions {
+  font-size: min(12px, 3.05cqw);
+  color: var(--muted);
+  font-weight: 500;
+}
+.practice-dashboard h2 { justify-content: space-between; flex-wrap: wrap; font-size: min(14px, 3.6cqw); }
+.practice-dashboard small {
+  color: var(--green);
+  background: var(--mint);
+  border-radius: 20px;
+  padding: 0 7px;
+}
+.practice-dashboard section > svg {
+  display: block;
+  width: 100%; height: auto;
+  padding: 0;
+  background: #fffbf3;
+  margin-top: 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  text-anchor: middle;
+  fill: currentColor;
+}
+.practice-dashboard section > p, .session-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.practice-dashboard summary { cursor: pointer; font-size: 14px; font-weight: 700; }
+.session-actions button:first-child { margin-left: auto; color: var(--rust); background: #fff2df; padding-inline: 12px; }
+.session-actions button:last-child { border: none; box-shadow: none; }
+.session-actions button:last-child:hover { color: #ab2917; background: #ffe8df; }
