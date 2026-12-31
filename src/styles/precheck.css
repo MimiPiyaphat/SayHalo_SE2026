@@ -1,0 +1,185 @@
+.precheck {
+  background: var(--cream);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.precheck header {
+  padding: 14px 16px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 36px 1fr 36px;
+  border-bottom: 1px solid var(--line);
+}
+.precheck h1 { line-height: 22px }
+.precheck .back svg { width: 18px; height: 18px }
+.checkBody {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.checkMirror {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 358 / 320;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at bottom, #447866, #153d35);
+  box-shadow: 0 4px 6px -1px #0001, 0 2px 4px -2px #0002;
+}
+.checkGuide {
+  position: absolute;
+  inset: 16% 14% 18%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--paper);
+  border: 2px dashed #fffdf799;
+  border-radius: 24px;
+}
+.checkGuide svg { width: 44px; height: 44px; stroke-width: 1.5 }
+.checkLight, .checkFrame {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: #e6f4eaf2;
+  color: var(--green);
+  border-radius: 50px;
+}
+.checkLight { top: 12px; right: 12px }
+.checkFrame { bottom: 12px; left: 12px }
+.checkMirror span svg { width: 14px; height: 14px }
+.checkNoVideo {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  color: white;
+}
+.checkNoVideo svg { width: 44px; height: 44px }
+.checkNoVideo strong { font-size: 16px }
+
+.checkDevices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.checkDevices button, .checkTips {
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 4px #85472708;
+}
+.checkDevices button {
+  justify-content: start;
+  padding: 11px 12px;
+  text-align: left;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 17px;
+}
+.checkIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  background: var(--mint);
+}
+.checkIcon svg { width: 18px; height: 18px }
+.checkDevices small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: var(--green);
+}
+.checkDevices small svg { width: 13px; height: 13px }
+.checkDevices button[aria-pressed=false] :is(.checkIcon, small) {
+  color: var(--muted);
+  background: transparent;
+}
+.checkMeter {
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  height: 12px;
+  margin-top: 3px;
+}
+.checkMeter i {
+  width: 6px;
+  background: var(--green);
+  border-radius: 5px;
+  transform-origin: bottom;
+}
+.checkMeter i:nth-last-child(-n+2) { background: var(--line) }
+@media (prefers-reduced-motion: no-preference) {
+  .checkMeter i { animation: checkSound 0.84s ease-in-out infinite alternate }
+  @keyframes checkSound {
+    from { transform: scaleY(.38) }
+    to { transform: scaleY(1) }
+  }
+}
+
+.checkTips {
+  display: grid;
+  grid-template-columns: 17px 1fr;
+  gap: 8px;
+  padding: 14px;
+}
+.checkTips svg { color: #c2410c; fill: currentColor }
+.checkTips p { font-weight: 400 }
+.checkTips ul {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  margin: 0;
+  padding-left: 24px;
+  line-height: 24px;
+}
+.checkTips li + li { margin-top: 4px }
+.checkFeedback { text-align: center; color: var(--muted); font-weight: 500 }
+
+.precheck footer {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+  padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+  background: var(--cream);
+}
+.precheck footer button { min-height: 41px; padding-block: 8px }
+.precheck .checkStart {
+  min-height: 50px;
+  border: 0;
+  background: linear-gradient(#c2410c, #9a3412);
+  color: var(--paper);
+  font-size: 16px;
+  box-shadow: 0 3px 0 #7c2d12, inset 0 1px 0 #ffffff59, 0 5px 10px #9a341229;
+}
+.precheck button:disabled { opacity: .58 }
+@container (max-width: 355px) {
+  .precheck h1 { font-size: 14px }
+  .precheck header { padding: 10px 8px }
+  .checkBody { padding: 10px; gap: 10px }
+  .checkDevices button { padding-inline: 8px; gap: 5px }
+  .checkIcon { width: 26px; height: 26px }
+  .checkTips { padding: 12px }
+  .checkTips ul { line-height: 20px }
+}
+
+@media (max-height: 740px) {
+  .checkMirror { max-height: max(190px, 34dvh) }
+  .checkBody { gap: 8px; padding-block: 8px }
+  .precheck footer { padding-top: 4px }
+}
