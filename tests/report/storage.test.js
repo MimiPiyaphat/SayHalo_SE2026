@@ -15,7 +15,7 @@ const row = {
   seconds: 180, wpm: 140, fillers: 1, pauses: 1, gaze: 82,
 }
 
-function storage(t, initial) {
+function storage(t, initial = null) {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   let value = initial
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -50,14 +50,50 @@ test('repeat saves are idempotent; same-title sessions have independent IDs', t 
   assert.deepEqual(historyRows(), [])
 })
 
-test('malformed storage, invalid rows and non-demo writes do not enter history', t => {
-  storage(t, '{bad')
-  assert.deepEqual(historyRows(), [])
+test('invalid rows and non-demo writes do not enter history', t => {
+  storage(t)
   for (const change of [{ mock: false }, { id: ' ' }, { wpm: null }, { seconds: 0 }, { gaze: 101 }, { fillers: -1 }]) {
     assert.throws(() => saveRound({ ...row, ...change }))
   }
   saveRound(row)
   assert.deepEqual(historyRows(), [row])
+})
+
+for (const [name, raw] of [
+  ['empty string', ''], ['malformed JSON', '{bad'], ['object', '{}'], ['null', 'null'],
+  ['mixed rows', JSON.stringify([row, { ...row, wpm: -1 }])],
+]) {
+  test(`preserve ${name} without writing on save or remove`, t => {
+    const read = storage(t, raw)
+    const write = t.mock.method(globalThis.localStorage, 'setItem')
+    assert.throws(() => saveRound({ ...row, id: 'test-b' }))
+    assert.throws(() => removeRound(row.id))
+    assert.equal(write.mock.callCount(), 0)
+    assert.equal(read(), raw)
+  })
+}
+
+test('read failure with writable storage cannot overwrite existing rounds', t => {
+  const raw = JSON.stringify([row])
+  const read = storage(t, raw)
+  const write = t.mock.method(globalThis.localStorage, 'setItem')
+  globalThis.localStorage.getItem = () => { throw Error('read blocked') }
+  assert.deepEqual(historyRows(), [])
+  assert.throws(() => saveRound({ ...row, id: 'test-b' }), /read blocked/)
+  assert.throws(() => removeRound(row.id), /read blocked/)
+  assert.equal(write.mock.callCount(), 0)
+  assert.equal(read(), raw)
+})
+
+test('quota failure is reported, duplicate saves and missing deletes skip writes', t => {
+  const raw = JSON.stringify([row])
+  const read = storage(t, raw)
+  globalThis.localStorage.setItem = () => { throw Error('quota exceeded') }
+  saveRound(row)
+  removeRound('missing')
+  assert.throws(() => saveRound({ ...row, id: 'test-b' }), /quota exceeded/)
+  assert.throws(() => removeRound(row.id), /quota exceeded/)
+  assert.equal(read(), raw)
 })
 
 test('reading mixed history preserves only valid demo summaries', t => {
