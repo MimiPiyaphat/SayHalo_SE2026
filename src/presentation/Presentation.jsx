@@ -4,6 +4,8 @@ import { clock } from '../shared/clock.js'
 import { cueIndex, startSession, recordingError } from './recordingSession.js'
 import { sample, previewSession } from './demo.js'
 import { usePermissions, CameraPreview } from '../shared/Permissions.jsx'
+import Report from './report/Report.jsx'
+import { example } from './report/fixture.js'
 import Checkpoint from './Checkpoint.jsx'
 
 const sections = ['Intro (เกริ่นนำ)', 'Body (เนื้อหาหลัก)', 'Conclusion (สรุป)']
@@ -16,6 +18,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
   const [seconds, setSeconds] = useState(0)
   const [wave, setWave] = useState(Array(35).fill(0))
   const [result, setResult] = useState(null)
+  const [report, setReport] = useState(null)
   const current = useRef(null)
   const { topic, targetSeconds, cues } = setup
   const section = cueIndex(seconds, targetSeconds)
@@ -25,6 +28,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
     current.current = null
     active?.session?.finish()
     setPhase('ready')
+    setReport(null)
     setResult(null)
     setError('')
   }
@@ -90,8 +94,10 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
     const message = recordingError(output)
     if (message) setError(message)
     else if (onComplete) onComplete(output)
-    else setResult(output)
+    else setResult(output.mock ? { ...output, example: example(camera) } : output)
   }
+
+  if (report) return <Report input={report} retry={reset} back={() => setReport(null)} />
 
   const preview = current.current?.session?.preview
   return (
@@ -103,7 +109,7 @@ export default function Presentation({ setup = sample, onExit, onComplete }) {
       </header>
       <h1 lang="en">{topic}</h1>
       {result ? (
-        <Checkpoint result={result} exit={onExit} retry={reset} />
+        <Checkpoint viewExample={() => setReport(result.example)} result={result} exit={onExit} retry={reset} />
       ) : phase === 'ready' || phase === 'waiting' ? (
         <div className="panel recSetup">
           <Mic />

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { clock } from '../shared/clock.js'
 
-export default function Checkpoint({ result, exit, retry }) {
+export default function Checkpoint({ result, exit, retry, viewExample }) {
   const [url, setUrl] = useState()
   useEffect(() => {
     if (result.mock) return
@@ -19,7 +19,10 @@ export default function Checkpoint({ result, exit, retry }) {
       <audio controls src={url} aria-label="ฟังเสียงที่บันทึก" />
       <small>เสียงจะถูกล้างเมื่อออกจากหน้านี้</small>
       </>}
-      <button className="accentAction" onClick={retry}>
+      {result.mock && viewExample && <button className="accentAction" onClick={viewExample}>
+        ดูรายงานตัวอย่าง (ข้อมูลจำลอง)
+      </button>}
+      <button onClick={retry}>
         ซ้อมอีกครั้ง
       </button>
       <button onClick={exit}>กลับไปตั้งค่า</button>
